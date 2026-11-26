@@ -1,0 +1,1439 @@
+\documentclass[11pt,letterpaper]{article}
+
+% ======================== CODIFICACIÓN Y TIPOGRAFÍA ========================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\renewcommand{\contentsname}{Tabla de Contenido}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabla}
+
+% ======================== GEOMETRÍA NATIVA (MÁRGENES AMPLIOS) ========================
+\setlength{\pdfpagewidth}{8.5in}
+\setlength{\pdfpageheight}{11in}
+\setlength{\oddsidemargin}{-0.1in}
+\setlength{\evensidemargin}{-0.1in}
+\setlength{\textwidth}{6.7in}
+\setlength{\topmargin}{-0.45in}
+\setlength{\headheight}{15pt}
+\setlength{\headsep}{18pt}
+\setlength{\textheight}{8.95in}
+\setlength{\footskip}{28pt}
+
+\linespread{1.24}
+\setlength{\parskip}{6.5pt}
+\setlength{\parindent}{0pt}
+\emergencystretch=2em
+
+% ======================== COLORES INSTITUCIONALES UAA ========================
+\usepackage{xcolor}
+\definecolor{uaanavy}{HTML}{1B365D}
+\definecolor{uaablue}{HTML}{2B547E}
+\definecolor{rowtint}{HTML}{F4F7FB}
+\definecolor{codebg}{HTML}{F7F9FC}
+\definecolor{codeborder}{HTML}{CBD5E1}
+\definecolor{mathbg}{HTML}{F8FAFC}
+\definecolor{muted}{HTML}{5A6778}
+\definecolor{kwcolor}{HTML}{1B365D}
+\definecolor{strcolor}{HTML}{0F766E}
+\definecolor{cmtcolor}{HTML}{64748B}
+
+% ======================== PAQUETES BASE INSTALADOS ========================
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{amsmath,amssymb}
+\usepackage{listings}
+\usepackage{tcolorbox}
+\usepackage{url}
+
+\renewcommand{\arraystretch}{1.35}
+\setlength{\tabcolsep}{6pt}
+
+% ======================== ENCABEZADO Y PIE DE PÁGINA NATIVOS ========================
+\makeatletter
+\def\ps@uaastyle{%
+  \def\@oddhead{\vbox{%
+    \hbox to \textwidth{\footnotesize\color{muted}\textsc{Universidad Autónoma de Aguascalientes --- Bases de Datos}\hfill Proyecto Final: Bomberman (Equipo \#13)}%
+    \vspace{3pt}{\color{uaanavy!35}\hrule height 0.5pt}%
+  }}%
+  \def\@evenhead{\@oddhead}%
+  \def\@oddfoot{\hfill\footnotesize\color{muted}Página \thepage\hfill}%
+  \def\@evenfoot{\@oddfoot}%
+}
+\makeatother
+\pagestyle{uaastyle}
+
+% ======================== MACROS DE SECCIONES ELEGANTES ========================
+\newcommand{\mainsec}[1]{%
+  \clearpage
+  \addcontentsline{toc}{section}{#1}%
+  \vspace*{2pt}%
+  {\Large\bfseries\color{uaanavy}#1}\par
+  \vspace{-4pt}{\color{uaanavy}\rule{\textwidth}{1.2pt}}\par
+  \vspace{6pt}%
+}
+
+\newcommand{\subsec}[1]{%
+  \addcontentsline{toc}{subsection}{#1}%
+  \vspace{10pt}%
+  {\large\bfseries\color{uaablue}#1}\par
+  \vspace{3pt}%
+}
+
+\newcommand{\subsubsec}[1]{%
+  \vspace{7pt}%
+  {\normalsize\bfseries\color{uaanavy}#1}\par
+  \vspace{2pt}%
+}
+
+% ======================== CAJA TCOLORBOX PARA ÁLGEBRA RELACIONAL ========================
+\newtcolorbox{raboxenv}{
+  colback=mathbg,
+  colframe=codeborder,
+  boxrule=0.6pt,
+  arc=3pt,
+  left=8pt,
+  right=8pt,
+  top=6pt,
+  bottom=6pt,
+  before skip=4pt,
+  after skip=8pt
+}
+\newcommand{\rabox}[1]{%
+  \begin{raboxenv}
+    \centering\small $#1$
+  \end{raboxenv}
+}
+
+% ======================== ESTILO DE CÓDIGO (LISTINGS) ========================
+\lstset{
+  basicstyle=\ttfamily\footnotesize\color{black!85},
+  backgroundcolor=\color{codebg},
+  frame=leftline,
+  framerule=2.4pt,
+  rulecolor=\color{uaablue},
+  framesep=7pt,
+  xleftmargin=9pt,
+  xrightmargin=4pt,
+  aboveskip=6pt,
+  belowskip=8pt,
+  breaklines=true,
+  breakatwhitespace=false,
+  showstringspaces=false,
+  tabsize=4,
+  keywordstyle=\bfseries\color{kwcolor},
+  stringstyle=\color{strcolor},
+  commentstyle=\itshape\color{cmtcolor},
+  literate=
+    {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+    {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+    {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {¿}{{?`}}1 {¡}{{!`}}1 {°}{{$^\circ$}}1 {—}{{---}}1 {–}{{--}}1
+}
+
+\lstdefinelanguage{JavaScript}{
+  keywords={const, let, var, async, await, function, return, if, else, try, catch, new, require, true, false, null},
+  sensitive=true,
+  morecomment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]',
+  morestring=[b]",
+  morestring=[b]`
+}
+
+% ======================== MACRO PARA ESQUEMAS MR ========================
+\newcommand{\mrschema}[2]{%
+  \noindent\texttt{\textbf{\color{uaanavy}#1}}\texttt{(#2)}\\[4pt]
+}
+
+\begin{document}
+
+% =========================================================================
+% PORTADA INSTITUCIONAL
+% =========================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+
+\vspace*{0.1cm}
+\IfFileExists{assets_latex/image1.png}{%
+  \includegraphics[height=2.0cm]{assets_latex/image1.png}\par\vspace{0.35cm}
+}{}
+
+{\Large\bfseries\color{uaanavy} UNIVERSIDAD AUTÓNOMA DE AGUASCALIENTES}\\[4pt]
+{\normalsize\bfseries\color{uaablue} CENTRO DE CIENCIAS BÁSICAS}\\
+{\normalsize\color{muted} DEPARTAMENTO DE SISTEMAS DE INFORMACIÓN}
+
+\vspace{0.6cm}
+{\color{uaanavy}\rule{\textwidth}{1.8pt}}\\[0.4cm]
+{\LARGE\bfseries\color{uaanavy} PROYECTO FINAL DE LA MATERIA DE BASE DE DATOS}\\[0.25cm]
+{\large\itshape\color{uaablue} Diseño, Normalización e Implementación ANSI/SPARC de la Base de Datos\\para el Videojuego Clásico \textbf{Bomberman}}\\[0.3cm]
+{\color{uaanavy}\rule{\textwidth}{1.8pt}}
+
+\vspace{0.65cm}
+
+\begin{tabularx}{0.94\textwidth}{>{\bfseries\color{uaanavy}}l X >{\bfseries\color{uaanavy}}l l}
+\hline
+Materia: & Bases de Datos (BD) & Carrera: & I.C.I. \\
+Profesor: & Dr. Jaime Muñoz Arteaga & Semestre: & 5° \\
+Periodo: & Agosto -- Diciembre 2026 & Equipo: & \#13 \\
+Tipo de Examen: & Proyecto final de la materia & Entrega: & 30 de noviembre de 2026 \\
+\hline
+\end{tabularx}
+
+\vspace{0.65cm}
+
+{\normalsize\bfseries\color{uaanavy} INTEGRANTES DEL EQUIPO \#13}\\[0.25cm]
+\begin{tabularx}{0.84\textwidth}{c X c}
+\hline
+\textbf{\color{uaanavy}\#} & \textbf{\color{uaanavy}Nombre Completo del Integrante} & \textbf{\color{uaanavy}ID / Matrícula} \\
+\hline
+1 & Pedro Fernando López Vázquez & 548749 \\
+2 & Santiago Andrey Muñoz Muñoz & 554506 \\
+3 & Ángel Josué Muñoz Muñoz & 343234 \\
+4 & Luis Gerardo Escamilla López & 281136 \\
+\hline
+\end{tabularx}
+
+\vfill
+{\small\color{muted} Aguascalientes, Ags., México \quad $\cdot$ \quad 30 de noviembre de 2026}
+\end{titlepage}
+
+% =========================================================================
+% TABLA DE CONTENIDO
+% =========================================================================
+\tableofcontents
+
+% =========================================================================
+% SECCIÓN I. CONTEXTO
+% =========================================================================
+\mainsec{I. Contexto}
+
+\subsec{1.1 Descripción del videojuego, fuentes, estrategias y reglas para ganar}
+
+\textbf{Descripción general:} \textit{Bomberman} es un videojuego clásico de acción táctica y supervivencia en laberinto desarrollado originalmente en lenguaje C con las bibliotecas gráficas y de audio \texttt{SDL2}, \texttt{SDL2\_image}, \texttt{SDL2\_ttf} y \texttt{SDL2\_mixer} (archivos principales: \texttt{src/main.c}, \texttt{src/board.c}, \texttt{src/bomberman.c}, \texttt{src/bomb.c}, \texttt{src/bonus.c}, \texttt{src/ai.c}, \texttt{src/input.c} y sus cabeceras en \texttt{headers/}).
+
+Al ejecutar \texttt{init\_rsc()} y \texttt{run\_game()} en \texttt{src/main.c}, se despliega un lienzo de $480 \times 480$ píxeles a 60 FPS sobre una cuadrícula de \texttt{SIZE = 20} ($20 \times 20$ celdas de $24 \times 24$ px). La función \texttt{reset\_board()} (\texttt{src/board.c}) genera los muros perimetrales indestructibles (\texttt{WALL}), habilita 4 pasillos laterales en el punto medio de cada borde para cruce toroidal (\textit{map wrapping}) y distribuye hasta 150 muros destructibles (\texttt{WALL\_BREAKABLE}) dejando despejadas las 4 esquinas (\texttt{offset = 3}) donde inician los 4 personajes (\texttt{NB\_BOMBERMAN = 4}): el jugador humano (\texttt{bomberman[0]}) y 3 bots controlados por inteligencia artificial (\texttt{bomberman[1..3]}).
+
+\subsubsec{Reglas para jugar y ganar (según el código base)}
+\begin{itemize}
+  \item \textbf{Inicialización y estadísticas base (\texttt{src/bomberman.c}):} En \texttt{reset\_bomberman()}, cada personaje aparece en su esquina con velocidad inicial \texttt{speed = 1.5f}, capacidad de bombas simultáneas \texttt{bomb\_left = 3} y alcance de flama \texttt{bomb\_power = 3} celdas, utilizando colisiones precisas por caja (\texttt{hitbox\_collide()} y \texttt{can\_go\_over()}).
+  \item \textbf{Colocación de bombas y explosión en cadena (\texttt{src/bomb.c}):} Al pulsar la barra espaciadora (\texttt{SDLK\_SPACE} en \texttt{src/input.c}), \texttt{can\_drop\_bomb()} verifica que \texttt{bomb\_left > 0} y que la celda actual esté libre de bombas, invocando \texttt{drop\_bomb()} e \texttt{init\_bomb()} con un temporizador \texttt{TIMER = 150} ticks. Al llegar a cero, \texttt{explode\_around()} propaga la flama en 4 direcciones (\texttt{UP}, \texttt{DOWN}, \texttt{LEFT}, \texttt{RIGHT}) hasta \texttt{bomb->power} celdas; si alcanza otra bomba activa detona una reacción en cadena inmediata, y si impacta un muro destructible (\texttt{WALL\_BREAKABLE}), lo convierte en \texttt{GROUND} y con probabilidad $1/8$ (\texttt{rand()\%8 == 0}) genera un ítem mediante \texttt{spawn\_bonus()}.
+  \item \textbf{Sistema de Power-Ups y Malus (\texttt{headers/bonus.h} y \texttt{src/bonus.c}):} Al caminar sobre un ítem (\texttt{update\_bomberman()}), \texttt{apply\_bonus\_on\_bomberman()} aplica uno de los 5 efectos según la probabilidad de aparición: \texttt{MOREPOWER} ($35\%$, $+1$ a \texttt{bomb\_power} hasta $(c\_size/2)-1$), \texttt{MOREBOMB} ($30\%$, $+1$ a \texttt{bomb\_left}), \texttt{MORESPEED} ($20\%$, $+0.3\text{f}$ a \texttt{speed} hasta $3.0\text{f}$), \texttt{MALUS} ($10\%$, reduce \texttt{speed} a $1.0\text{f}$) y \texttt{MAXPOWER} ($5\%$, eleva \texttt{bomb\_power} al máximo permitido).
+  \item \textbf{Inteligencia artificial de los enemigos (\texttt{src/ai.c}):} En cada ciclo, \texttt{update\_ai\_bomberman()} evalúa a los 3 bots mediante búsqueda en anchura (BFS de hasta 5 iteraciones sobre \texttt{grid\_iteration} y \texttt{grid\_direction}). Si un bot está en el radio de una bomba (\texttt{is\_dangerous\_area()}), ejecuta \texttt{set\_new\_defense\_goal()} para huir a la celda segura más próxima; de lo contrario, ejecuta \texttt{set\_new\_offense\_goal()} y verifica con \texttt{safe\_cell\_around\_exist\_after\_dropping\_bomb()} si cuenta con ruta de escape antes de soltar una bomba.
+  \item \textbf{Condición de victoria y derrota (\texttt{update\_board()} y \texttt{handle\_damages()}):} Si la flama impacta la celda de un personaje, \texttt{handle\_damages()} asigna \texttt{is\_dead = SDL\_TRUE}. En cada frame, \texttt{update\_board()} contabiliza los personajes vivos (\texttt{status}). Cuando \texttt{status <= 1} la partida concluye (\texttt{is\_game\_over = SDL\_TRUE}): el jugador gana con éxito (\texttt{Victoria}) si \texttt{bomberman[0].is\_dead == SDL\_FALSE} y los 3 bots han sido eliminados; en caso contrario termina en \texttt{Derrota}.
+\end{itemize}
+
+\subsubsec{Estrategias principales para ganar con éxito}
+\begin{itemize}
+  \item \textbf{Despeje temprano de esquina y recolección de Power-Ups:} Destruir los muros \texttt{WALL\_BREAKABLE} cercanos a la esquina superior izquierda (celdas $(1,1)$ a $(4,4)$) para recolectar \texttt{MOREPOWER}, \texttt{MOREBOMB} y \texttt{MORESPEED} antes de enfrentar a los 3 bots.
+  \item \textbf{Regla del giro en ``L'' (escape perpendicular):} Dado que las explosiones se propagan en cruz ortogonal hasta \texttt{bomb\_power} celdas, nunca se debe huir en línea recta por un pasillo cerrado; siempre conviene asegurar al menos una celda libre en el eje perpendicular antes de colocar una bomba.
+  \item \textbf{Acorralamiento mediante bombas encadenadas (\textit{Chain Reactions}):} Colocar dos o tres bombas consecutivas en intersecciones contiguas permite sincronizar una detonación en cadena en \texttt{explode\_cell()}, bloqueando simultáneamente las rutas de escape calculadas por el BFS de los bots.
+  \item \textbf{Dominio táctico de los 4 portales toroidales (\textit{Map Wrapping}):} Las 4 aberturas en la mitad de los bordes (\texttt{grid[10][0]}, \texttt{grid[10][19]}, \texttt{grid[0][10]} y \texttt{grid[19][10]}) permiten que tanto el movimiento (\texttt{get\_next\_val()}) como las ondas expansivas atraviesen al extremo opuesto del tablero.
+  \item \textbf{Gestión del Malus y emboscada (\textit{Bait \& Trap}):} Si se recoge accidentalmente un \texttt{MALUS}, la prioridad inmediata es tomar cualquier otro bonus cercano para restaurar \texttt{speed = 1.5f}; además, colocar una bomba cuando un bot persigue un ítem reduce su margen de reacción a menos de 150 ticks.
+\end{itemize}
+
+\subsubsec{Fuentes de información}
+\begin{itemize}
+  \item \textbf{Repositorio oficial del videojuego base en GitHub:} \url{https://github.com/jhoukem/Bomberman} (Autor original: Jean-Hugo, desarrollado en C con SDL2 bajo licencia GNU GPLv3).
+  \item \textbf{Referencia algorítmica de la IA (citada en \texttt{src/ai.c}):} Artículo técnico \textit{Bomberdude AI} (\url{http://www.tigen.org/jyaif/Article/Bomberdude_ai.htm}) y documentación oficial de SDL2 (\url{https://wiki.libsdl.org/SDL2}).
+  \item \textbf{Tecnologías de ampliación y persistencia:} MySQL 8.0 / MariaDB 10.4+, Node.js con Express y \texttt{mysql2/promise}, cliente HTTP nativo WinInet en C (\texttt{src/db\_telemetry.c}) e interfaz interactiva HTML5 Canvas (\texttt{public/bomberman\_app.js}).
+  \item \textbf{Bibliografía de diseño de bases de datos:} Elmasri, R. \& Navathe, S. B. (2016), \textit{Fundamentals of Database Systems} (7th ed., Pearson); Silberschatz, A., Korth, H. F. \& Sudarshan, S. (2019), \textit{Database System Concepts} (7th ed., McGraw-Hill).
+\end{itemize}
+
+\subsec{1.2 Lista de requerimientos para diseñar la base de datos}
+
+Con base en el análisis de los módulos de Bomberman (\texttt{board.c}, \texttt{bomberman.c}, \texttt{bomb.c}, \texttt{bonus.c}, \texttt{ai.c} e \texttt{input.c}) y en las estadísticas de progreso, desempeño e interacción solicitadas, se establecen los siguientes requerimientos funcionales y de integridad de datos:
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries\color{uaanavy}}l >{\bfseries}p{2.9cm} X}
+\hline
+\textbf{\color{uaanavy}ID} & \textbf{\color{uaanavy}Categoría} & \textbf{\color{uaanavy}Descripción del requerimiento en el dominio de Bomberman} \\
+\hline
+RF-01 & Usuarios y rangos & Registrar jugadores con \texttt{id\_usuario} único, \texttt{nombre\_usuario} único, correo, fecha de registro, nombre completo compuesto (\texttt{nombre\_pila}, \texttt{apellido\_paterno}, \texttt{apellido\_materno}), múltiples teléfonos y plataformas habituales, además de su usuario retador/referente (relación recursiva) y rango asignado. \\
+RF-02 & Mapas y escenarios & Almacenar configuraciones de escenarios (\texttt{MAPA\_ESCENARIO}) con dimensiones compuestas de cuadrícula (\texttt{filas\_l\_size} y \texttt{columnas\_c\_size}, por defecto $20\times 20$), cantidad inicial de muros destructibles (ej. 150), cantidad de bots (3) y puntaje base de victoria. \\
+RF-03 & Sesiones y partidas & Registrar sesiones de juego (\texttt{SESION\_JUEGO} con inicio, fin, dispositivo compuesto por \texttt{sistema\_operativo} y \texttt{motor\_ejecucion}, y contadores de interacción) y cada partida disputada (\texttt{PARTIDA} con duración, resultado, puntos, bombas, muros destruidos y bots eliminados). \\
+RF-04 & Celdas del mapa & Guardar el detalle de las celdas del tablero de cada partida como entidad débil (\texttt{CELDA\_MAPA}: \texttt{num\_celda}, coordenada compuesta \texttt{pos\_fila\_y}/\texttt{pos\_col\_x}, tipo \texttt{GROUND}/\texttt{WALL}/\texttt{WALL\_BREAKABLE}, portal toroidal y estado final). \\
+RF-05 & Progreso y desempeño & Mantener por jugador en relación 1:1 (\texttt{ESTADISTICA\_JUGADOR}) las métricas acumuladas: partidas jugadas, tiempo total de juego en segundos, puntos acumulados, victorias, derrotas y el atributo derivado relación victorias/derrotas (\texttt{relacion\_v\_d}). \\
+RF-06 & Comportamiento e interacción & Registrar cada evento granular de interacción como entidad débil por sesión (\texttt{REGISTRO\_INTERACCION}: clics del ratón, pulsaciones táctiles, comandos del teclado vinculados al catálogo \texttt{COMANDO\_TECLADO} e interacciones con menús). \\
+RF-07 & Power-Ups, logros y skins & Gestionar el catálogo de los 5 power-ups (\texttt{MOREPOWER}, \texttt{MOREBOMB}, \texttt{MORESPEED}, \texttt{MALUS}, \texttt{MAXPOWER}), logros desbloqueables y trajes (\texttt{SKIN\_BOMBERMAN}) mediante 4 relaciones N:M con 3 atributos propios cada una. \\
+RD-01 & Integridad y normalización & Garantizar integridad referencial (PK/FK), unicidad de usuario y correo, restricciones \texttt{CHECK} sobre el dominio de Bomberman, borrado en cascada en entidades débiles y cumplimiento estricto de 1FN, 2FN, 3FN y 4FN. \\
+\hline
+\end{tabularx}
+\end{center}
+
+% =========================================================================
+% SECCIÓN II. MODELOS CONFORME LA ARQUITECTURA ANSI/SPARC
+% =========================================================================
+\mainsec{II. Modelos conforme la arquitectura ANSI/SPARC}
+
+\subsec{Arquitectura ANSI/SPARC aplicada al sistema}
+
+Para estructurar el diseño de la base de datos de Bomberman garantizando la independencia lógica y física de los datos, el sistema se organiza conforme a los tres niveles de abstracción ANSI/SPARC:
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries\color{uaanavy}}p{3.1cm} X X}
+\hline
+\textbf{\color{uaanavy}Nivel ANSI/SPARC} & \textbf{\color{uaanavy}Propósito en el proyecto Bomberman} & \textbf{\color{uaanavy}Artefactos generados} \\
+\hline
+Nivel Externo (Vistas) & Exponer vistas personalizadas de progreso, desempeño, historial de partidas e interacción por jugador sin revelar las 19 tablas físicas. & Vistas SQL \texttt{vw\_desempeno\_jugador} y \texttt{vw\_historial\_partidas\_bomberman}, más consultas de estadísticas (Sección III). \\
+Nivel Conceptual & Definir formalmente los requerimientos del dominio, entidades fuertes y débiles, atributos y reglas de negocio independientes del SGBD. & Lista de requerimientos (1.2) y Diagrama MER bajo notación extendida de Chen con 12 entidades y 14 interrelaciones (2.1). \\
+Nivel Lógico e Interno & Transformar el MER al modelo relacional normalizado y materializarlo en almacenamiento físico InnoDB con índices y restricciones. & Esquemas textuales MR (2.2), Normalización 1FN--4FN (2.3), Álgebra Relacional (2.4) y script DDL/DML \texttt{bomberman\_db.sql} (2.5). \\
+\hline
+\end{tabularx}
+\end{center}
+
+\subsec{2.1 Modelo Entidad-Relación (MER) bajo notación extendida de Chen}
+
+El diseño conceptual se elaboró en \texttt{draw.io} bajo la notación extendida de Chen (archivo fuente en \texttt{Diagramas/Diagrama\_MER\_Bomberman.xml} e imagen de alta resolución en \texttt{Diagramas/Diagrama\_MER\_Bomberman.png}). El modelo integra \textbf{12 entidades relacionadas} (10 fuertes y 2 débiles: \texttt{CELDA\_MAPA} y \texttt{REGISTRO\_INTERACCION}), cumple entre 5 y 10 atributos por entidad ($\ge 4$), incorpora \textbf{4 atributos compuestos}, \textbf{3 multievaluados} y \textbf{1 derivado} (\texttt{relacion\_v\_d}), y presenta \textbf{4 interrelaciones N:M con 3 atributos propios cada una}, además de diversidad completa de multiplicidades (1:1, 1:N, identificadoras con doble rombo/doble línea, recursiva 1:N y N:M).
+
+\begin{center}
+  \vspace{4pt}
+  \includegraphics[width=0.96\textwidth,height=0.72\textheight,keepaspectratio]{Diagrama_MER_Bomberman.png}\par
+  \vspace{4pt}
+  {\small\itshape\color{muted}\textbf{\color{uaanavy}Figura 1.} Modelo Entidad-Relación (MER) del videojuego Bomberman bajo notación extendida de Chen.}
+  \vspace{6pt}
+\end{center}
+
+\subsubsec{Resumen de verificación del MER respecto a los criterios de la rúbrica}
+
+\begin{center}
+\footnotesize
+\begin{tabularx}{\textwidth}{>{\bfseries\ttfamily\color{uaanavy}}l c l c X}
+\hline
+\textbf{\color{uaanavy}Entidad} & \textbf{\color{uaanavy}Tipo} & \textbf{\color{uaanavy}Clave} & \textbf{\color{uaanavy}Atrib.} & \textbf{\color{uaanavy}Atributos especiales en el dominio de Bomberman} \\
+\hline
+USUARIO & Fuerte & \texttt{id\_usuario} (PK) & 7 & \texttt{nombre\_completo} (compuesto); \texttt{telefono} y \texttt{plataforma\_habitual} (multievaluados) \\
+ESTADISTICA\_JUGADOR & Fuerte & \texttt{id\_estadistica} (PK) & 10 & \texttt{relacion\_v\_d} (atributo derivado punteado: victorias / derrotas) \\
+RANGO & Fuerte & \texttt{id\_rango} (PK) & 5 & \texttt{nombre\_rango}, \texttt{nivel\_numerico}, \texttt{puntos\_minimos}, \texttt{multiplicador\_puntaje} \\
+SESION\_JUEGO & Fuerte & \texttt{id\_sesion} (PK) & 7 & \texttt{dispositivo} (compuesto: \texttt{sistema\_operativo}, \texttt{motor\_ejecucion}) \\
+PARTIDA & Fuerte & \texttt{id\_partida} (PK) & 8 & \texttt{duracion\_segundos}, \texttt{resultado}, \texttt{puntos\_obtenidos}, \texttt{bombas}, \texttt{muros}, \texttt{bots} \\
+MAPA\_ESCENARIO & Fuerte & \texttt{id\_mapa} (PK) & 6 & \texttt{dimension\_grilla} (compuesto: \texttt{filas\_l\_size}, \texttt{columnas\_c\_size}) \\
+CELDA\_MAPA & Débil & \texttt{num\_celda} (parcial) & 5 & \texttt{coordenada\_grilla} (compuesto: \texttt{pos\_fila\_y}, \texttt{pos\_col\_x}); depende de \texttt{PARTIDA} \\
+REGISTRO\_INTERACCION & Débil & \texttt{num\_secuencia} (parcial) & 5 & \texttt{categoria\_evento}, \texttt{origen\_elemento}, \texttt{detalle\_valor}; depende de \texttt{SESION\_JUEGO} \\
+COMANDO\_TECLADO & Fuerte & \texttt{id\_comando} (PK) & 5 & \texttt{tecla\_sdl} (\texttt{SDLK\_UP}..\texttt{SDLK\_SPACE}), \texttt{nombre\_accion}, \texttt{categoria\_comando} \\
+POWER\_UP & Fuerte & \texttt{id\_powerup} (PK) & 6 & \texttt{codigo\_tipo} (\texttt{MOREPOWER}, \texttt{MOREBOMB}, \texttt{MORESPEED}, \texttt{MALUS}, \texttt{MAXPOWER}) \\
+LOGRO & Fuerte & \texttt{id\_logro} (PK) & 5 & \texttt{nombre\_logro}, \texttt{descripcion}, \texttt{puntos\_recompensa}, \texttt{categoria\_logro} \\
+SKIN\_BOMBERMAN & Fuerte & \texttt{id\_skin} (PK) & 6 & \texttt{etiqueta\_estilo} (multievaluado), \texttt{fila\_spritesheet\_y} (0, 24, 48, 72) \\
+\hline
+\end{tabularx}
+\end{center}
+
+\begin{center}
+\footnotesize
+\begin{tabularx}{\textwidth}{>{\bfseries\color{uaanavy}}p{3.2cm} X l X}
+\hline
+\textbf{\color{uaanavy}Interrelación} & \textbf{\color{uaanavy}Entidades participantes} & \textbf{\color{uaanavy}Tipo / Card.} & \textbf{\color{uaanavy}Atributos propios} \\
+\hline
+Posee & \texttt{USUARIO} -- \texttt{ESTADISTICA\_JUGADOR} & Binaria 1:1 & Ninguno \\
+Reta\_Invita & \texttt{USUARIO} (retador) -- \texttt{USUARIO} (invitado) & Recursiva 1:N & \texttt{fecha\_invitacion} (1) \\
+Ostenta / Inicia / Juega / Agrupa / Ambientada\_En / Ejecuta & \texttt{RANGO--USUARIO}, \texttt{USUARIO--SESION}, \texttt{USUARIO--PARTIDA}, \texttt{SESION--PARTIDA}, \texttt{MAPA--PARTIDA}, \texttt{COMANDO--REGISTRO} & Binarias 1:N & Ninguno \\
+Genera\_Celdas / Registra\_Evento & \texttt{PARTIDA} $\equiv$ \texttt{CELDA\_MAPA}, \texttt{SESION\_JUEGO} $\equiv$ \texttt{REGISTRO\_INTERACCION} & Identif. 1:N & Ninguno (doble rombo y doble línea hacia la entidad débil) \\
+Recoge\_Item (N:M \#1) & \texttt{PARTIDA} -- \texttt{POWER\_UP} & Binaria N:M & \texttt{cantidad\_recogida}, \texttt{segundo\_aparicion}, \texttt{aplicado\_a\_jugador} (3) \\
+Desbloquea (N:M \#2) & \texttt{USUARIO} -- \texttt{LOGRO} & Binaria N:M & \texttt{fecha\_desbloqueo}, \texttt{progreso\_pct}, \texttt{notificado} (3) \\
+Adquiere\_Skin (N:M \#3) & \texttt{USUARIO} -- \texttt{SKIN\_BOMBERMAN} & Binaria N:M & \texttt{fecha\_adquisicion}, \texttt{puntos\_pagados}, \texttt{skin\_equipada} (3) \\
+Configura\_Drop (N:M \#4) & \texttt{MAPA\_ESCENARIO} -- \texttt{POWER\_UP} & Binaria N:M & \texttt{maximo\_por\_partida}, \texttt{probabilidad\_mapa\_pct}, \texttt{habilitado} (3) \\
+\hline
+\end{tabularx}
+\end{center}
+
+\subsec{2.2 Transformación del MER al Modelo Relacional (Esquemas Textuales)}
+
+Aplicando las reglas de transformación del MER al Modelo Relacional: cada entidad fuerte genera una relación descomponiendo sus atributos compuestos; cada entidad débil hereda la clave primaria de su entidad propietaria formando una clave compuesta; cada atributo multievaluado origina una relación independiente; y cada interrelación N:M produce una relación asociativa con las claves foráneas y sus atributos propios. \textit{Convención: clave primaria \underline{subrayada} y clave foránea marcada con $^*$.}
+
+\begin{tcolorbox}[colback=codebg, colframe=codeborder, boxrule=0.6pt, arc=3pt, left=8pt, right=8pt, top=8pt, bottom=6pt]
+\footnotesize
+\mrschema{RANGO}{\underline{id\_rango}, nombre\_rango, nivel\_numerico, puntos\_minimos, multiplicador\_puntaje}
+\mrschema{USUARIO}{\underline{id\_usuario}, nombre\_usuario, correo, fecha\_registro, nombre\_pila, apellido\_paterno, apellido\_materno, id\_rango$^*$, id\_usuario\_referente$^*$, fecha\_invitacion}
+\mrschema{USUARIO\_TELEFONO}{\underline{id\_usuario$^*$, telefono}}
+\mrschema{USUARIO\_PLATAFORMA}{\underline{id\_usuario$^*$, plataforma}}
+\mrschema{ESTADISTICA\_JUGADOR}{\underline{id\_estadistica}, id\_usuario$^*$, partidas\_jugadas, tiempo\_total\_seg, puntos\_acumulados, victorias, derrotas, total\_clics, total\_comandos\_teclado, total\_interacciones\_menu}
+\mrschema{MAPA\_ESCENARIO}{\underline{id\_mapa}, nombre\_escenario, filas\_l\_size, columnas\_c\_size, muros\_destructibles\_iniciales, cantidad\_bots, puntaje\_base\_victoria}
+\mrschema{SESION\_JUEGO}{\underline{id\_sesion}, id\_usuario$^*$, fecha\_inicio, fecha\_fin, sistema\_operativo, motor\_ejecucion, clics\_sesion, comandos\_teclado\_sesion, interacciones\_menu\_sesion}
+\mrschema{PARTIDA}{\underline{id\_partida}, id\_usuario$^*$, id\_sesion$^*$, id\_mapa$^*$, fecha\_inicio, duracion\_segundos, resultado, puntos\_obtenidos, bombas\_colocadas, muros\_destruidos, bots\_eliminados}
+\mrschema{CELDA\_MAPA}{\underline{id\_partida$^*$, num\_celda}, pos\_fila\_y, pos\_col\_x, tipo\_celda, tiene\_portal\_wrap, estado\_final\_celda}
+\mrschema{POWER\_UP}{\underline{id\_powerup}, codigo\_tipo, nombre\_item, probabilidad\_aparicion\_pct, efecto\_estadistica, puntos\_otorgados}
+\mrschema{PARTIDA\_POWERUP}{\underline{id\_partida$^*$, id\_powerup$^*$}, cantidad\_recogida, segundo\_aparicion, aplicado\_a\_jugador}
+\mrschema{MAPA\_POWERUP}{\underline{id\_mapa$^*$, id\_powerup$^*$}, maximo\_por\_partida, probabilidad\_mapa\_pct, habilitado}
+\mrschema{COMANDO\_TECLADO}{\underline{id\_comando}, tecla\_sdl, nombre\_accion, descripcion\_funcion, categoria\_comando}
+\mrschema{REGISTRO\_INTERACCION}{\underline{id\_sesion$^*$, num\_secuencia}, id\_comando$^*$, categoria\_evento, origen\_elemento, detalle\_valor, marca\_tiempo}
+\mrschema{LOGRO}{\underline{id\_logro}, nombre\_logro, descripcion, puntos\_recompensa, categoria\_logro}
+\mrschema{USUARIO\_LOGRO}{\underline{id\_usuario$^*$, id\_logro$^*$}, fecha\_desbloqueo, progreso\_pct, notificado}
+\mrschema{SKIN\_BOMBERMAN}{\underline{id\_skin}, nombre\_skin, color\_traje, fila\_spritesheet\_y, costo\_puntos}
+\mrschema{SKIN\_ETIQUETA}{\underline{id\_skin$^*$, etiqueta\_estilo}}
+\mrschema{USUARIO\_SKIN}{\underline{id\_usuario$^*$, id\_skin$^*$}, fecha\_adquisicion, puntos\_pagados, skin\_equipada}
+\end{tcolorbox}
+
+\subsec{2.3 Normalización de la 1ra. hasta la 4ta. Forma Normal (1FN -- 4FN)}
+
+Partiendo de un registro universal no normalizado de las partidas e interacciones de Bomberman, se aplica el proceso formal de normalización hasta demostrar que las 19 relaciones del esquema satisfacen desde la 1FN hasta la 4FN:
+
+\subsubsec{Primera Forma Normal (1FN): Atomicidad y eliminación de grupos repetitivos}
+En la estructura sin normalizar existían atributos compuestos (\texttt{nombre\_completo} en \texttt{USUARIO}, \texttt{dispositivo} en \texttt{SESION\_JUEGO}, \texttt{dimension\_grilla} en \texttt{MAPA\_ESCENARIO} y \texttt{coordenada\_grilla} en \texttt{CELDA\_MAPA}) y grupos repetitivos multivaluados (\texttt{telefonos}, \texttt{plataformas\_habituales} y \texttt{etiquetas\_estilo}). Para cumplir 1FN, cada atributo compuesto se divide en columnas atómicas (\texttt{nombre\_pila}, \texttt{apellido\_paterno}, \texttt{apellido\_materno}; \texttt{sistema\_operativo}, \texttt{motor\_ejecucion}; \texttt{filas\_l\_size}, \texttt{columnas\_c\_size}; \texttt{pos\_fila\_y}, \texttt{pos\_col\_x}) y cada grupo repetitivo se separa en tuplas atómicas con llave primaria definida.
+
+\subsubsec{Segunda Forma Normal (2FN): Eliminación de dependencias funcionales parciales}
+La 2FN exige que ningún atributo no primo dependa parcialmente de una llave primaria compuesta (\texttt{CELDA\_MAPA}, \texttt{REGISTRO\_INTERACCION}, \texttt{PARTIDA\_POWERUP}, \texttt{MAPA\_POWERUP}, \texttt{USUARIO\_LOGRO} y \texttt{USUARIO\_SKIN}). Por ejemplo, si en \texttt{PARTIDA\_POWERUP} se almacenaran \texttt{nombre\_item} o \texttt{puntos\_otorgados}, existiría dependencia funcional parcial $\{\texttt{id\_powerup}\} \rightarrow \{\texttt{nombre\_item}, \texttt{puntos\_otorgados}\}$. De igual modo, incluir \texttt{duracion\_segundos} en \texttt{CELDA\_MAPA} crearía una dependencia parcial respecto a \texttt{id\_partida}. Se separan dichos atributos en \texttt{POWER\_UP} y \texttt{PARTIDA}, garantizando dependencia funcional completa en toda relación con llave compuesta.
+
+\subsubsec{Tercera Forma Normal (3FN): Eliminación de dependencias transitivas}
+Se eliminan todas las dependencias transitivas ($X \rightarrow Y \rightarrow Z$) entre atributos no clave:
+\begin{itemize}
+  \item $\texttt{USUARIO} \rightarrow \texttt{id\_rango} \rightarrow \{\texttt{nombre\_rango}, \texttt{puntos\_minimos}, \texttt{multiplicador\_puntaje}\}$: se conserva únicamente \texttt{id\_rango}$^*$ en \texttt{USUARIO} y los atributos del rango residen en \texttt{RANGO}.
+  \item $\texttt{PARTIDA} \rightarrow \texttt{id\_mapa} \rightarrow \{\texttt{nombre\_escenario}, \texttt{filas\_l\_size}, \texttt{columnas\_c\_size}, \texttt{muros\_destructibles\_iniciales}\}$: se mantiene solo \texttt{id\_mapa}$^*$ en \texttt{PARTIDA} y las propiedades del escenario residen en \texttt{MAPA\_ESCENARIO}.
+  \item $\texttt{REGISTRO\_INTERACCION} \rightarrow \texttt{id\_comando} \rightarrow \{\texttt{tecla\_sdl}, \texttt{nombre\_accion}, \texttt{categoria\_comando}\}$: se referencia únicamente \texttt{id\_comando}$^*$ hacia el catálogo \texttt{COMANDO\_TECLADO}.
+  \item \textbf{Exclusión del atributo derivado \texttt{relacion\_v\_d}:} Dado que $\{\texttt{victorias}, \texttt{derrotas}\} \rightarrow \texttt{relacion\_v\_d}$, no se almacena como columna redundante en \texttt{ESTADISTICA\_JUGADOR}, sino que se calcula dinámicamente en la vista \texttt{vw\_desempeno\_jugador}.
+\end{itemize}
+
+\subsubsec{Cuarta Forma Normal (4FN): Eliminación de dependencias multivaluadas (DM)}
+Un jugador puede registrar múltiples teléfonos ($\texttt{id\_usuario} \twoheadrightarrow \texttt{telefono}$) y múltiples plataformas habituales ($\texttt{id\_usuario} \twoheadrightarrow \texttt{plataforma}$) independientes entre sí. Almacenar ambos hechos en una misma tabla produciría tuplas redundantes por producto cartesiano y anomalías de actualización. Por ello se descomponen en dos relaciones independientes en 4FN: \texttt{USUARIO\_TELEFONO(id\_usuario$^*$, telefono)} y \texttt{USUARIO\_PLATAFORMA(id\_usuario$^*$, plataforma)}, además de \texttt{SKIN\_ETIQUETA(id\_skin$^*$, etiqueta\_estilo)}, donde toda dependencia multivaluada no trivial proviene de una superclave.
+
+\subsec{2.4 Ocho consultas en términos del Álgebra Relacional}
+
+{\small\itshape\color{muted}Operadores empleados: $\sigma$ (selección), $\pi$ (proyección), $\bowtie$ (reunión natural), $\times$ (producto cartesiano), $-$ (diferencia de conjuntos) y $\gamma$ (agrupación y agregación). Las consultas 1 a 4 corresponden a consultas simples y las consultas 5 a 8 a subconsultas.}
+
+\textbf{Consulta 1 (Simple):} Obtener el identificador, nombre de usuario, partidas jugadas, victorias y puntos acumulados de los jugadores de Bomberman con al menos 10 victorias y más de 3,000 puntos acumulados.
+\rabox{\pi_{\text{id\_usuario},\,\text{nombre\_usuario},\,\text{partidas\_jugadas},\,\text{victorias},\,\text{puntos\_acumulados}}\!\Big(\sigma_{\text{victorias} \ge 10 \,\wedge\, \text{puntos\_acumulados} > 3000}(\text{USUARIO} \bowtie \text{ESTADISTICA\_JUGADOR})\Big)}
+
+\textbf{Consulta 2 (Simple):} Listar el nombre de usuario, nombre del escenario, duración, muros destruidos y puntos obtenidos en las partidas ganadas eliminando a los 3 bots en mapas con al menos 150 muros destructibles iniciales.
+\rabox{\pi_{\text{nombre\_usuario},\,\text{nombre\_escenario},\,\text{duracion\_segundos},\,\text{muros\_destruidos},\,\text{puntos\_obtenidos}}\!\Big(\sigma_{\text{resultado}=\text{'Victoria'} \,\wedge\, \text{bots\_eliminados}=3 \,\wedge\, \text{muros\_destructibles\_iniciales}\ge 150}(\text{USUARIO} \bowtie \text{PARTIDA} \bowtie \text{MAPA\_ESCENARIO})\Big)}
+
+\textbf{Consulta 3 (Simple):} Mostrar el nombre de usuario, identificador de partida, código de power-up, nombre del ítem y cantidad recogida en partidas ganadas donde el ítem fue aplicado al jugador humano.
+\rabox{\pi_{\text{nombre\_usuario},\,\text{id\_partida},\,\text{codigo\_tipo},\,\text{nombre\_item},\,\text{cantidad\_recogida}}\!\Big(\sigma_{\text{resultado}=\text{'Victoria'} \,\wedge\, \text{aplicado\_a\_jugador}=\text{TRUE}}(\text{USUARIO} \bowtie \text{PARTIDA} \bowtie \text{PARTIDA\_POWERUP} \bowtie \text{POWER\_UP})\Big)}
+
+\textbf{Consulta 4 (Simple):} Contabilizar el total de eventos de interacción agrupados por jugador (\texttt{id\_usuario}, \texttt{nombre\_usuario}) y por categoría de evento.
+\rabox{\gamma_{\text{id\_usuario},\,\text{nombre\_usuario},\,\text{categoria\_evento};\,\text{COUNT}(\text{num\_secuencia})\rightarrow\text{total\_eventos}}\!\Big(\text{USUARIO} \bowtie \text{SESION\_JUEGO} \bowtie \text{REGISTRO\_INTERACCION}\Big)}
+
+\textbf{Consulta 5 (Subconsulta --- Diferencia de conjuntos):} Obtener el identificador y nombre de usuario de los jugadores registrados que todavía no han desbloqueado ningún logro.
+\rabox{\pi_{\text{id\_usuario},\,\text{nombre\_usuario}}\!\Big(\text{USUARIO} \bowtie \big(\pi_{\text{id\_usuario}}(\text{USUARIO}) - \pi_{\text{id\_usuario}}(\text{USUARIO\_LOGRO})\big)\Big)}
+
+\textbf{Consulta 6 (Subconsulta --- Comparación escalar):} Obtener el identificador, nombre de usuario, partidas jugadas y puntos acumulados de los jugadores cuyo puntaje acumulado supera el promedio global.
+\rabox{\pi_{\text{id\_usuario},\,\text{nombre\_usuario},\,\text{partidas\_jugadas},\,\text{puntos\_acumulados}}\!\Big(\sigma_{\text{puntos\_acumulados} > \text{prom\_puntos}}\big((\text{USUARIO}\bowtie\text{ESTADISTICA\_JUGADOR}) \times (\gamma_{\text{AVG}(\text{puntos\_acumulados})\rightarrow\text{prom\_puntos}}(\text{ESTADISTICA\_JUGADOR}))\big)\Big)}
+
+\textbf{Consulta 7 (Subconsulta --- Pertenencia):} Listar el identificador de partida, nombre de usuario, resultado y puntos obtenidos de las partidas en las que se recogió un Power-Up de tipo flama (\texttt{MOREPOWER} o \texttt{MAXPOWER}).
+\rabox{\pi_{\text{id\_partida},\,\text{nombre\_usuario},\,\text{resultado},\,\text{puntos\_obtenidos}}\!\Big((\text{USUARIO}\bowtie\text{PARTIDA}) \bowtie \pi_{\text{id\_partida}}\big(\text{PARTIDA\_POWERUP} \bowtie \sigma_{\text{codigo\_tipo}=\text{'MOREPOWER'}\,\vee\,\text{codigo\_tipo}=\text{'MAXPOWER'}}(\text{POWER\_UP})\big)\Big)}
+
+\textbf{Consulta 8 (Subconsulta --- Existencia):} Obtener el identificador, nombre del escenario, muros destructibles iniciales y puntaje base de los mapas en los que existe al menos una partida con resultado \texttt{'Victoria'}.
+\rabox{\pi_{\text{id\_mapa},\,\text{nombre\_escenario},\,\text{muros\_destructibles\_iniciales},\,\text{puntaje\_base\_victoria}}\!\Big(\text{MAPA\_ESCENARIO} \bowtie \pi_{\text{id\_mapa}}\big(\sigma_{\text{resultado}=\text{'Victoria'}}(\text{PARTIDA})\big)\Big)}
+
+\subsec{2.5 Codificación en SQL (MySQL / MariaDB) del MR, 4 consultas simples y 4 subconsultas}
+
+\subsubsec{Script DDL completo (19 tablas normalizadas 1FN--4FN, índices físicos y vistas ANSI/SPARC)}
+El archivo maestro se encuentra en \texttt{3\_Base\_De\_Datos/bomberman\_db.sql}:
+
+\begin{lstlisting}[language=SQL, basicstyle=\ttfamily\scriptsize\color{black!85}]
+-- UNIVERSIDAD AUTÓNOMA DE AGUASCALIENTES (UAA)
+-- CENTRO DE CIENCIAS BÁSICAS - DEPARTAMENTO DE SISTEMAS DE INFORMACIÓN
+-- Materia: Bases de Datos (BD) | Carrera: I.C.I. | Semestre: 5°
+-- Profesor: Dr. Jaime Muñoz Arteaga
+-- Equipo #13:
+--   - Pedro Fernando López Vázquez
+--   - Santiago Andrey Muñoz Muñoz
+--   - Ángel Josué Muñoz Muñoz
+--   - Luis Gerardo Escamilla López
+-- Videojuego Base: Bomberman (https://github.com/jhoukem/Bomberman)
+-- Archivo: bomberman_db.sql (DDL, Índices, Vistas ANSI/SPARC, DML de prueba y Consultas)
+
+DROP DATABASE IF EXISTS bomberman_db;
+CREATE DATABASE IF NOT EXISTS bomberman_db
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
+
+USE bomberman_db;
+
+-- 1. NIVEL LÓGICO E INTERNO (DDL - TABLAS NORMALIZADAS 1FN A 4FN)
+
+-- 1.1 Entidad Fuerte: RANGO
+CREATE TABLE RANGO (
+    id_rango INT AUTO_INCREMENT PRIMARY KEY,
+    nombre_rango VARCHAR(40) NOT NULL UNIQUE,
+    nivel_numerico INT NOT NULL UNIQUE,
+    puntos_minimos INT NOT NULL CHECK (puntos_minimos >= 0),
+    multiplicador_puntaje DECIMAL(4,2) NOT NULL DEFAULT 1.00
+) ENGINE=InnoDB;
+
+-- 1.2 Entidad Fuerte: USUARIO (incluye atributo compuesto descompuesto nombre_completo
+--     y relación recursiva 1:N Reta_Invita mediante id_usuario_referente)
+CREATE TABLE USUARIO (
+    id_usuario INT AUTO_INCREMENT PRIMARY KEY,
+    nombre_usuario VARCHAR(40) NOT NULL UNIQUE,
+    correo VARCHAR(120) NOT NULL UNIQUE,
+    fecha_registro DATE NOT NULL,
+    nombre_pila VARCHAR(60) NOT NULL,
+    apellido_paterno VARCHAR(60) NOT NULL,
+    apellido_materno VARCHAR(60) NULL,
+    id_rango INT NOT NULL DEFAULT 1,
+    id_usuario_referente INT NULL,
+    fecha_invitacion DATE NULL,
+    FOREIGN KEY (id_rango) REFERENCES RANGO(id_rango),
+    FOREIGN KEY (id_usuario_referente) REFERENCES USUARIO(id_usuario) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- 1.3 Relación por atributo multievaluado (4FN): USUARIO_TELEFONO
+CREATE TABLE USUARIO_TELEFONO (
+    id_usuario INT NOT NULL,
+    telefono VARCHAR(20) NOT NULL,
+    PRIMARY KEY (id_usuario, telefono),
+    FOREIGN KEY (id_usuario) REFERENCES USUARIO(id_usuario) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- 1.4 Relación por atributo multievaluado (4FN): USUARIO_PLATAFORMA
+CREATE TABLE USUARIO_PLATAFORMA (
+    id_usuario INT NOT NULL,
+    plataforma VARCHAR(40) NOT NULL,
+    PRIMARY KEY (id_usuario, plataforma),
+    FOREIGN KEY (id_usuario) REFERENCES USUARIO(id_usuario) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- 1.5 Entidad Fuerte: ESTADISTICA_JUGADOR (Relación 1:1 Posee con USUARIO)
+--     Nota 3FN: relacion_v_d es atributo derivado y se calcula en la vista vw_desempeno_jugador
+CREATE TABLE ESTADISTICA_JUGADOR (
+    id_estadistica INT AUTO_INCREMENT PRIMARY KEY,
+    id_usuario INT NOT NULL UNIQUE,
+    partidas_jugadas INT NOT NULL DEFAULT 0 CHECK (partidas_jugadas >= 0),
+    tiempo_total_seg INT NOT NULL DEFAULT 0 CHECK (tiempo_total_seg >= 0),
+    puntos_acumulados INT NOT NULL DEFAULT 0 CHECK (puntos_acumulados >= 0),
+    victorias INT NOT NULL DEFAULT 0 CHECK (victorias >= 0),
+    derrotas INT NOT NULL DEFAULT 0 CHECK (derrotas >= 0),
+    total_clics INT NOT NULL DEFAULT 0 CHECK (total_clics >= 0),
+    total_comandos_teclado INT NOT NULL DEFAULT 0 CHECK (total_comandos_teclado >= 0),
+    total_interacciones_menu INT NOT NULL DEFAULT 0 CHECK (total_interacciones_menu >= 0),
+    FOREIGN KEY (id_usuario) REFERENCES USUARIO(id_usuario) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- 1.6 Entidad Fuerte: MAPA_ESCENARIO (Basada en BOARD de board.h / board.c: SIZE=20, 150 muros, 3 bots)
+CREATE TABLE MAPA_ESCENARIO (
+    id_mapa INT AUTO_INCREMENT PRIMARY KEY,
+    nombre_escenario VARCHAR(60) NOT NULL UNIQUE,
+    filas_l_size INT NOT NULL DEFAULT 20 CHECK (filas_l_size BETWEEN 10 AND 30),
+    columnas_c_size INT NOT NULL DEFAULT 20 CHECK (columnas_c_size BETWEEN 10 AND 30),
+    muros_destructibles_iniciales INT NOT NULL DEFAULT 150 CHECK (muros_destructibles_iniciales >= 0),
+    cantidad_bots INT NOT NULL DEFAULT 3 CHECK (cantidad_bots BETWEEN 1 AND 3),
+    puntaje_base_victoria INT NOT NULL DEFAULT 500 CHECK (puntaje_base_victoria > 0),
+    CHECK (muros_destructibles_iniciales <= (filas_l_size - 2) * (columnas_c_size - 2))
+) ENGINE=InnoDB;
+
+-- 1.7 Entidad Fuerte: SESION_JUEGO (incluye atributo compuesto dispositivo: sistema_operativo, motor_ejecucion)
+CREATE TABLE SESION_JUEGO (
+    id_sesion INT AUTO_INCREMENT PRIMARY KEY,
+    id_usuario INT NOT NULL,
+    fecha_inicio DATETIME NOT NULL,
+    fecha_fin DATETIME NULL,
+    sistema_operativo VARCHAR(50) NOT NULL,
+    motor_ejecucion VARCHAR(50) NOT NULL,
+    clics_sesion INT NOT NULL DEFAULT 0 CHECK (clics_sesion >= 0),
+    comandos_teclado_sesion INT NOT NULL DEFAULT 0 CHECK (comandos_teclado_sesion >= 0),
+    interacciones_menu_sesion INT NOT NULL DEFAULT 0 CHECK (interacciones_menu_sesion >= 0),
+    FOREIGN KEY (id_usuario) REFERENCES USUARIO(id_usuario) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- 1.8 Entidad Fuerte: PARTIDA
+CREATE TABLE PARTIDA (
+    id_partida INT AUTO_INCREMENT PRIMARY KEY,
+    id_usuario INT NOT NULL,
+    id_sesion INT NOT NULL,
+    id_mapa INT NOT NULL,
+    fecha_inicio DATETIME NOT NULL,
+    duracion_segundos INT NOT NULL DEFAULT 0 CHECK (duracion_segundos >= 0),
+    resultado VARCHAR(15) NOT NULL CHECK (resultado IN ('Victoria', 'Derrota', 'Abandonada')),
+    puntos_obtenidos INT NOT NULL DEFAULT 0 CHECK (puntos_obtenidos >= 0),
+    bombas_colocadas INT NOT NULL DEFAULT 0 CHECK (bombas_colocadas >= 0),
+    muros_destruidos INT NOT NULL DEFAULT 0 CHECK (muros_destruidos >= 0),
+    bots_eliminados INT NOT NULL DEFAULT 0 CHECK (bots_eliminados BETWEEN 0 AND 3),
+    FOREIGN KEY (id_usuario) REFERENCES USUARIO(id_usuario) ON DELETE CASCADE,
+    FOREIGN KEY (id_sesion) REFERENCES SESION_JUEGO(id_sesion) ON DELETE CASCADE,
+    FOREIGN KEY (id_mapa) REFERENCES MAPA_ESCENARIO(id_mapa)
+) ENGINE=InnoDB;
+
+-- 1.9 Entidad Débil #1: CELDA_MAPA (Depende de PARTIDA; refleja CELL y CELL_TYPE de cell_type.h)
+CREATE TABLE CELDA_MAPA (
+    id_partida INT NOT NULL,
+    num_celda INT NOT NULL,
+    pos_fila_y INT NOT NULL CHECK (pos_fila_y >= 0),
+    pos_col_x INT NOT NULL CHECK (pos_col_x >= 0),
+    tipo_celda VARCHAR(20) NOT NULL CHECK (tipo_celda IN ('GROUND', 'WALL', 'WALL_BREAKABLE')),
+    tiene_portal_wrap BOOLEAN NOT NULL DEFAULT FALSE,
+    estado_final_celda VARCHAR(20) NOT NULL CHECK (estado_final_celda IN ('Intacta', 'Destruida', 'Con_Bonus', 'Libre')),
+    PRIMARY KEY (id_partida, num_celda),
+    FOREIGN KEY (id_partida) REFERENCES PARTIDA(id_partida) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- 1.10 Entidad Fuerte: POWER_UP (Catálogo de BONUS_TYPE en bonus.h / bonus.c)
+CREATE TABLE POWER_UP (
+    id_powerup INT AUTO_INCREMENT PRIMARY KEY,
+    codigo_tipo VARCHAR(20) NOT NULL UNIQUE CHECK (codigo_tipo IN ('MOREPOWER', 'MORESPEED', 'MOREBOMB', 'MAXPOWER', 'MALUS')),
+    nombre_item VARCHAR(60) NOT NULL,
+    probabilidad_aparicion_pct DECIMAL(5,2) NOT NULL CHECK (probabilidad_aparicion_pct BETWEEN 0 AND 100),
+    efecto_estadistica VARCHAR(140) NOT NULL,
+    puntos_otorgados INT NOT NULL DEFAULT 100
+) ENGINE=InnoDB;
+
+-- 1.11 Interrelación N:M #1 (Recoge_Item): PARTIDA_POWERUP (con 3 atributos propios)
+CREATE TABLE PARTIDA_POWERUP (
+    id_partida INT NOT NULL,
+    id_powerup INT NOT NULL,
+    cantidad_recogida INT NOT NULL DEFAULT 1 CHECK (cantidad_recogida >= 1),
+    segundo_aparicion INT NOT NULL DEFAULT 10 CHECK (segundo_aparicion >= 0),
+    aplicado_a_jugador BOOLEAN NOT NULL DEFAULT TRUE,
+    PRIMARY KEY (id_partida, id_powerup),
+    FOREIGN KEY (id_partida) REFERENCES PARTIDA(id_partida) ON DELETE CASCADE,
+    FOREIGN KEY (id_powerup) REFERENCES POWER_UP(id_powerup) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- 1.12 Interrelación N:M #4 (Configura_Drop): MAPA_POWERUP (con 3 atributos propios)
+CREATE TABLE MAPA_POWERUP (
+    id_mapa INT NOT NULL,
+    id_powerup INT NOT NULL,
+    maximo_por_partida INT NOT NULL DEFAULT 10 CHECK (maximo_por_partida >= 0),
+    probabilidad_mapa_pct DECIMAL(5,2) NOT NULL CHECK (probabilidad_mapa_pct BETWEEN 0 AND 100),
+    habilitado BOOLEAN NOT NULL DEFAULT TRUE,
+    PRIMARY KEY (id_mapa, id_powerup),
+    FOREIGN KEY (id_mapa) REFERENCES MAPA_ESCENARIO(id_mapa) ON DELETE CASCADE,
+    FOREIGN KEY (id_powerup) REFERENCES POWER_UP(id_powerup) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- 1.13 Entidad Fuerte: COMANDO_TECLADO (Controles SDL2 en input.c + atajos ampliados)
+CREATE TABLE COMANDO_TECLADO (
+    id_comando INT AUTO_INCREMENT PRIMARY KEY,
+    tecla_sdl VARCHAR(30) NOT NULL UNIQUE,
+    nombre_accion VARCHAR(60) NOT NULL,
+    descripcion_funcion VARCHAR(200) NOT NULL,
+    categoria_comando VARCHAR(25) NOT NULL CHECK (categoria_comando IN ('Movimiento', 'Combate', 'Menu_Sistema'))
+) ENGINE=InnoDB;
+
+-- 1.14 Entidad Débil #2: REGISTRO_INTERACCION (Depende de SESION_JUEGO)
+CREATE TABLE REGISTRO_INTERACCION (
+    id_sesion INT NOT NULL,
+    num_secuencia INT NOT NULL,
+    id_comando INT NULL,
+    categoria_evento VARCHAR(25) NOT NULL CHECK (categoria_evento IN ('Clic_Raton', 'Pulsacion_Pantalla', 'Comando_Teclado', 'Interaccion_Menu')),
+    origen_elemento VARCHAR(80) NOT NULL,
+    detalle_valor VARCHAR(100) NULL,
+    marca_tiempo DATETIME NOT NULL,
+    PRIMARY KEY (id_sesion, num_secuencia),
+    FOREIGN KEY (id_sesion) REFERENCES SESION_JUEGO(id_sesion) ON DELETE CASCADE,
+    FOREIGN KEY (id_comando) REFERENCES COMANDO_TECLADO(id_comando) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- 1.15 Entidad Fuerte: LOGRO
+CREATE TABLE LOGRO (
+    id_logro INT AUTO_INCREMENT PRIMARY KEY,
+    nombre_logro VARCHAR(80) NOT NULL UNIQUE,
+    descripcion VARCHAR(200) NOT NULL,
+    puntos_recompensa INT NOT NULL DEFAULT 100 CHECK (puntos_recompensa >= 0),
+    categoria_logro VARCHAR(25) NOT NULL CHECK (categoria_logro IN ('Progreso', 'Desempeno', 'Interaccion'))
+) ENGINE=InnoDB;
+
+-- 1.16 Interrelación N:M #2 (Desbloquea): USUARIO_LOGRO (con 3 atributos propios)
+CREATE TABLE USUARIO_LOGRO (
+    id_usuario INT NOT NULL,
+    id_logro INT NOT NULL,
+    fecha_desbloqueo DATETIME NOT NULL,
+    progreso_pct DECIMAL(5,2) NOT NULL DEFAULT 100.00 CHECK (progreso_pct BETWEEN 0 AND 100),
+    notificado BOOLEAN NOT NULL DEFAULT FALSE,
+    PRIMARY KEY (id_usuario, id_logro),
+    FOREIGN KEY (id_usuario) REFERENCES USUARIO(id_usuario) ON DELETE CASCADE,
+    FOREIGN KEY (id_logro) REFERENCES LOGRO(id_logro) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- 1.17 Entidad Fuerte: SKIN_BOMBERMAN (Basada en spritesheet.png de rsc/)
+CREATE TABLE SKIN_BOMBERMAN (
+    id_skin INT AUTO_INCREMENT PRIMARY KEY,
+    nombre_skin VARCHAR(60) NOT NULL UNIQUE,
+    color_traje VARCHAR(30) NOT NULL,
+    fila_spritesheet_y INT NOT NULL CHECK (fila_spritesheet_y IN (0, 24, 48, 72)),
+    costo_puntos INT NOT NULL DEFAULT 0 CHECK (costo_puntos >= 0)
+) ENGINE=InnoDB;
+
+-- 1.18 Relación por atributo multievaluado (4FN): SKIN_ETIQUETA
+CREATE TABLE SKIN_ETIQUETA (
+    id_skin INT NOT NULL,
+    etiqueta_estilo VARCHAR(40) NOT NULL,
+    PRIMARY KEY (id_skin, etiqueta_estilo),
+    FOREIGN KEY (id_skin) REFERENCES SKIN_BOMBERMAN(id_skin) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- 1.19 Interrelación N:M #3 (Adquiere_Skin): USUARIO_SKIN (con 3 atributos propios)
+CREATE TABLE USUARIO_SKIN (
+    id_usuario INT NOT NULL,
+    id_skin INT NOT NULL,
+    fecha_adquisicion DATETIME NOT NULL,
+    puntos_pagados INT NOT NULL DEFAULT 0 CHECK (puntos_pagados >= 0),
+    skin_equipada BOOLEAN NOT NULL DEFAULT FALSE,
+    PRIMARY KEY (id_usuario, id_skin),
+    FOREIGN KEY (id_usuario) REFERENCES USUARIO(id_usuario) ON DELETE CASCADE,
+    FOREIGN KEY (id_skin) REFERENCES SKIN_BOMBERMAN(id_skin) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- Índices físicos adicionales (Nivel Interno ANSI/SPARC)
+CREATE INDEX idx_partida_usuario_resultado ON PARTIDA(id_usuario, resultado);
+CREATE INDEX idx_interaccion_categoria ON REGISTRO_INTERACCION(categoria_evento, marca_tiempo);
+CREATE INDEX idx_sesion_usuario ON SESION_JUEGO(id_usuario, fecha_inicio);
+
+-- 2. NIVEL EXTERNO ANSI/SPARC (VISTAS SQL)
+
+-- Vista principal con atributo derivado relacion_v_d (victorias/derrotas)
+CREATE OR REPLACE VIEW vw_desempeno_jugador AS
+SELECT
+    u.id_usuario,
+    u.nombre_usuario,
+    CONCAT(u.nombre_pila, ' ', u.apellido_paterno, IFNULL(CONCAT(' ', u.apellido_materno), '')) AS nombre_completo,
+    r.nombre_rango,
+    e.partidas_jugadas,
+    e.tiempo_total_seg,
+    SEC_TO_TIME(e.tiempo_total_seg) AS tiempo_formateado,
+    e.puntos_acumulados,
+    e.victorias,
+    e.derrotas,
+    CASE
+        WHEN e.derrotas = 0 THEN CAST(e.victorias AS DECIMAL(6,2))
+        ELSE ROUND(e.victorias / e.derrotas, 2)
+    END AS relacion_v_d,
+    e.total_clics,
+    e.total_comandos_teclado,
+    e.total_interacciones_menu
+FROM USUARIO u
+JOIN RANGO r ON u.id_rango = r.id_rango
+JOIN ESTADISTICA_JUGADOR e ON u.id_usuario = e.id_usuario;
+
+-- Vista de historial detallado de partidas en Bomberman
+CREATE OR REPLACE VIEW vw_historial_partidas_bomberman AS
+SELECT
+    p.id_partida,
+    u.id_usuario,
+    u.nombre_usuario,
+    m.nombre_escenario,
+    p.fecha_inicio,
+    p.duracion_segundos,
+    p.resultado,
+    p.puntos_obtenidos,
+    p.bombas_colocadas,
+    p.muros_destruidos,
+    p.bots_eliminados
+FROM PARTIDA p
+JOIN USUARIO u ON p.id_usuario = u.id_usuario
+JOIN MAPA_ESCENARIO m ON p.id_mapa = m.id_mapa;
+\end{lstlisting}
+
+\subsubsec{Código SQL y resultados reales de ejecución (4 Consultas Simples + 4 Subconsultas)}
+A continuación se presenta cada consulta codificada en SQL junto con su tabla de resultados reales obtenidos al ejecutarse sobre los datos cargados en \texttt{bomberman\_db}:
+
+\subsubsec{Consulta Simple 1: Jugadores con al menos 10 victorias y más de 3,000 puntos acumulados}
+\begin{lstlisting}[language=SQL]
+SELECT u.id_usuario, u.nombre_usuario, e.partidas_jugadas, e.victorias, e.puntos_acumulados
+FROM USUARIO u
+JOIN ESTADISTICA_JUGADOR e ON u.id_usuario = e.id_usuario
+WHERE e.victorias >= 10 AND e.puntos_acumulados > 3000
+ORDER BY e.puntos_acumulados DESC;
+\end{lstlisting}
+\noindent\textit{\small\color{muted}Resultado de ejecución (3 filas):}\vspace{3pt}
+\begin{center}
+\footnotesize
+\begin{tabular}{c l c c c}
+\noalign{\hrule height 1.1pt}
+\textbf{\color{uaanavy}id\_usuario} & \textbf{\color{uaanavy}nombre\_usuario} & \textbf{\color{uaanavy}partidas\_jugadas} & \textbf{\color{uaanavy}victorias} & \textbf{\color{uaanavy}puntos\_acumulados} \\
+\hline
+1 & angel\_munoz & 25 & 20 & 6850 \\
+2 & pedro\_lopez & 22 & 15 & 5420 \\
+3 & santiago\_munoz & 16 & 10 & 3280 \\
+\noalign{\hrule height 1.1pt}
+\end{tabular}
+\end{center}
+\vspace{6pt}
+\subsubsec{Consulta Simple 2: Partidas ganadas eliminando a los 3 bots en mapas con $\ge 150$ muros destructibles}
+\begin{lstlisting}[language=SQL]
+SELECT u.nombre_usuario, m.nombre_escenario, p.duracion_segundos, p.muros_destruidos, p.puntos_obtenidos
+FROM USUARIO u
+JOIN PARTIDA p ON u.id_usuario = p.id_usuario
+JOIN MAPA_ESCENARIO m ON p.id_mapa = m.id_mapa
+WHERE p.resultado = 'Victoria' AND p.bots_eliminados = 3 AND m.muros_destructibles_iniciales >= 150
+ORDER BY p.puntos_obtenidos DESC;
+\end{lstlisting}
+\noindent\textit{\small\color{muted}Resultado de ejecución (5 filas):}\vspace{3pt}
+\begin{center}
+\footnotesize
+\begin{tabularx}{\textwidth}{l X c c c}
+\noalign{\hrule height 1.1pt}
+\textbf{\color{uaanavy}nombre\_usuario} & \textbf{\color{uaanavy}nombre\_escenario} & \textbf{\color{uaanavy}duracion\_segundos} & \textbf{\color{uaanavy}muros\_destruidos} & \textbf{\color{uaanavy}puntos\_obtenidos} \\
+\hline
+angel\_munoz & Laberinto Explosivo Denso & 160 & 29 & 1625 \\
+angel\_munoz & Arena Clásica SDL2 (20x20) & 135 & 22 & 1450 \\
+luis\_escamilla & Laberinto Explosivo Denso & 155 & 24 & 1400 \\
+pedro\_lopez & Arena Clásica SDL2 (20x20) & 142 & 21 & 1375 \\
+santiago\_munoz & Arena Clásica SDL2 (20x20) & 148 & 18 & 1300 \\
+\noalign{\hrule height 1.1pt}
+\end{tabularx}
+\end{center}
+\vspace{6pt}
+\subsubsec{Consulta Simple 3: Power-Ups recogidos en partidas ganadas por el jugador humano}
+\begin{lstlisting}[language=SQL]
+SELECT u.nombre_usuario, p.id_partida, pw.codigo_tipo, pw.nombre_item, pp.cantidad_recogida
+FROM USUARIO u
+JOIN PARTIDA p ON u.id_usuario = p.id_usuario
+JOIN PARTIDA_POWERUP pp ON p.id_partida = pp.id_partida
+JOIN POWER_UP pw ON pp.id_powerup = pw.id_powerup
+WHERE p.resultado = 'Victoria' AND pp.aplicado_a_jugador = TRUE
+ORDER BY p.id_partida, pw.id_powerup;
+\end{lstlisting}
+\noindent\textit{\small\color{muted}Resultado de ejecución (7 filas):}\vspace{3pt}
+\begin{center}
+\footnotesize
+\begin{tabularx}{\textwidth}{l c l X c}
+\noalign{\hrule height 1.1pt}
+\textbf{\color{uaanavy}nombre\_usuario} & \textbf{\color{uaanavy}id\_partida} & \textbf{\color{uaanavy}codigo\_tipo} & \textbf{\color{uaanavy}nombre\_item} & \textbf{\color{uaanavy}cantidad\_recogida} \\
+\hline
+angel\_munoz & 1001 & MOREPOWER & Flama Extra (+1 Power) & 2 \\
+angel\_munoz & 1001 & MOREBOMB & Bomba Adicional (+1 Bomb) & 2 \\
+angel\_munoz & 1001 & MORESPEED & Patines de Velocidad (+0.3 Speed) & 1 \\
+angel\_munoz & 1002 & MAXPOWER & Flama Dorada Máxima (Max Power) & 1 \\
+pedro\_lopez & 1004 & MOREPOWER & Flama Extra (+1 Power) & 2 \\
+santiago\_munoz & 1006 & MOREBOMB & Bomba Adicional (+1 Bomb) & 1 \\
+luis\_escamilla & 1007 & MOREPOWER & Flama Extra (+1 Power) & 3 \\
+\noalign{\hrule height 1.1pt}
+\end{tabularx}
+\end{center}
+\vspace{6pt}
+\subsubsec{Consulta Simple 4: Conteo de eventos de interacción agrupados por jugador y categoría}
+\begin{lstlisting}[language=SQL]
+SELECT u.id_usuario, u.nombre_usuario, r.categoria_evento, COUNT(r.num_secuencia) AS total_eventos
+FROM USUARIO u
+JOIN SESION_JUEGO s ON u.id_usuario = s.id_usuario
+JOIN REGISTRO_INTERACCION r ON s.id_sesion = r.id_sesion
+GROUP BY u.id_usuario, u.nombre_usuario, r.categoria_evento
+ORDER BY u.id_usuario, r.categoria_evento;
+\end{lstlisting}
+\noindent\textit{\small\color{muted}Resultado de ejecución (10 filas):}\vspace{3pt}
+\begin{center}
+\footnotesize
+\begin{tabular}{c l l c}
+\noalign{\hrule height 1.1pt}
+\textbf{\color{uaanavy}id\_usuario} & \textbf{\color{uaanavy}nombre\_usuario} & \textbf{\color{uaanavy}categoria\_evento} & \textbf{\color{uaanavy}total\_eventos} \\
+\hline
+1 & angel\_munoz & Clic\_Raton & 1 \\
+1 & angel\_munoz & Comando\_Teclado & 4 \\
+1 & angel\_munoz & Interaccion\_Menu & 3 \\
+2 & pedro\_lopez & Clic\_Raton & 1 \\
+2 & pedro\_lopez & Comando\_Teclado & 1 \\
+2 & pedro\_lopez & Interaccion\_Menu & 1 \\
+3 & santiago\_munoz & Comando\_Teclado & 1 \\
+3 & santiago\_munoz & Interaccion\_Menu & 1 \\
+4 & luis\_escamilla & Comando\_Teclado & 1 \\
+5 & sofia\_blast & Pulsacion\_Pantalla & 2 \\
+\noalign{\hrule height 1.1pt}
+\end{tabular}
+\end{center}
+\vspace{6pt}
+\subsubsec{Subconsulta 1 (\texttt{NOT IN} --- Diferencia de conjuntos): Jugadores sin logros desbloqueados}
+\begin{lstlisting}[language=SQL]
+SELECT u.id_usuario, u.nombre_usuario
+FROM USUARIO u
+WHERE u.id_usuario NOT IN (
+    SELECT ul.id_usuario FROM USUARIO_LOGRO ul
+);
+\end{lstlisting}
+\noindent\textit{\small\color{muted}Resultado de ejecución (1 fila):}\vspace{3pt}
+\begin{center}
+\footnotesize
+\begin{tabular}{c l}
+\noalign{\hrule height 1.1pt}
+\textbf{\color{uaanavy}id\_usuario} & \textbf{\color{uaanavy}nombre\_usuario} \\
+\hline
+5 & sofia\_blast \\
+\noalign{\hrule height 1.1pt}
+\end{tabular}
+\end{center}
+\vspace{6pt}
+\subsubsec{Subconsulta 2 (Escalar con \texttt{AVG}): Jugadores cuyo puntaje supera el promedio global (3,750 pts)}
+\begin{lstlisting}[language=SQL]
+SELECT u.id_usuario, u.nombre_usuario, e.partidas_jugadas, e.puntos_acumulados
+FROM USUARIO u
+JOIN ESTADISTICA_JUGADOR e ON u.id_usuario = e.id_usuario
+WHERE e.puntos_acumulados > (
+    SELECT AVG(puntos_acumulados) FROM ESTADISTICA_JUGADOR
+)
+ORDER BY e.puntos_acumulados DESC;
+\end{lstlisting}
+\noindent\textit{\small\color{muted}Resultado de ejecución (2 filas):}\vspace{3pt}
+\begin{center}
+\footnotesize
+\begin{tabular}{c l c c}
+\noalign{\hrule height 1.1pt}
+\textbf{\color{uaanavy}id\_usuario} & \textbf{\color{uaanavy}nombre\_usuario} & \textbf{\color{uaanavy}partidas\_jugadas} & \textbf{\color{uaanavy}puntos\_acumulados} \\
+\hline
+1 & angel\_munoz & 25 & 6850 \\
+2 & pedro\_lopez & 22 & 5420 \\
+\noalign{\hrule height 1.1pt}
+\end{tabular}
+\end{center}
+\vspace{6pt}
+\subsubsec{Subconsulta 3 (\texttt{IN} con \texttt{JOIN}): Partidas con Power-Up de flama (\texttt{MOREPOWER} o \texttt{MAXPOWER})}
+\begin{lstlisting}[language=SQL]
+SELECT p.id_partida, u.nombre_usuario, p.resultado, p.puntos_obtenidos
+FROM PARTIDA p
+JOIN USUARIO u ON p.id_usuario = u.id_usuario
+WHERE p.id_partida IN (
+    SELECT pp.id_partida
+    FROM PARTIDA_POWERUP pp
+    JOIN POWER_UP pw ON pp.id_powerup = pw.id_powerup
+    WHERE pw.codigo_tipo IN ('MOREPOWER', 'MAXPOWER')
+)
+ORDER BY p.id_partida;
+\end{lstlisting}
+\noindent\textit{\small\color{muted}Resultado de ejecución (4 filas):}\vspace{3pt}
+\begin{center}
+\footnotesize
+\begin{tabular}{c l l c}
+\noalign{\hrule height 1.1pt}
+\textbf{\color{uaanavy}id\_partida} & \textbf{\color{uaanavy}nombre\_usuario} & \textbf{\color{uaanavy}resultado} & \textbf{\color{uaanavy}puntos\_obtenidos} \\
+\hline
+1001 & angel\_munoz & Victoria & 1450 \\
+1002 & angel\_munoz & Victoria & 1625 \\
+1004 & pedro\_lopez & Victoria & 1375 \\
+1007 & luis\_escamilla & Victoria & 1400 \\
+\noalign{\hrule height 1.1pt}
+\end{tabular}
+\end{center}
+\vspace{6pt}
+\subsubsec{Subconsulta 4 (Correlacionada con \texttt{EXISTS}): Escenarios con al menos una partida ganada}
+\begin{lstlisting}[language=SQL]
+SELECT m.id_mapa, m.nombre_escenario, m.muros_destructibles_iniciales, m.puntaje_base_victoria
+FROM MAPA_ESCENARIO m
+WHERE EXISTS (
+    SELECT 1
+    FROM PARTIDA p
+    WHERE p.id_mapa = m.id_mapa
+      AND p.resultado = 'Victoria'
+)
+ORDER BY m.id_mapa;
+\end{lstlisting}
+\noindent\textit{\small\color{muted}Resultado de ejecución (3 filas):}\vspace{3pt}
+\begin{center}
+\footnotesize
+\begin{tabularx}{\textwidth}{c X c c}
+\noalign{\hrule height 1.1pt}
+\textbf{\color{uaanavy}id\_mapa} & \textbf{\color{uaanavy}nombre\_escenario} & \textbf{\color{uaanavy}muros\_destructibles\_iniciales} & \textbf{\color{uaanavy}puntaje\_base\_victoria} \\
+\hline
+1 & Arena Clásica SDL2 (20x20) & 150 & 500 \\
+2 & Laberinto Explosivo Denso & 190 & 650 \\
+3 & Coliseo Rápido Toroidal & 100 & 450 \\
+\noalign{\hrule height 1.1pt}
+\end{tabularx}
+\end{center}
+\vspace{6pt}
+
+% =========================================================================
+% SECCIÓN III. INFORMACIÓN DE LAS ESTADÍSTICAS DEL VIDEOJUEGO CON UNA BD
+% =========================================================================
+\mainsec{III. Información de las estadísticas del videojuego con una base de datos}
+
+\subsec{Conexión de software a la base de datos (MySQL / MariaDB)}
+
+La conexión persistente hacia \texttt{bomberman\_db} se gestiona mediante un \textit{pool} de conexiones \texttt{mysql2/promise} en \texttt{codigo\_ampliado/server.js} y un cliente HTTP nativo WinInet en \texttt{codigo\_ampliado/src/db\_telemetry.c} que enlaza el ejecutable en C/SDL2 con el servidor REST:
+
+\begin{lstlisting}[language=JavaScript]
+// Pool de conexiones a MySQL / MariaDB (codigo_ampliado/server.js)
+const mysql = require('mysql2/promise');
+const pool = mysql.createPool({
+    host: process.env.DB_HOST || '127.0.0.1',
+    port: Number(process.env.DB_PORT || 3307),
+    user: process.env.DB_USER || 'root',
+    password: process.env.DB_PASSWORD || '',
+    database: process.env.DB_NAME || 'bomberman_db',
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0
+});
+\end{lstlisting}
+
+\begin{lstlisting}[language=C]
+/* Puente HTTP nativo en C/SDL2 hacia el backend REST (codigo_ampliado/src/db_telemetry.c) */
+static void db_post_json(const char *endpoint, const char *json_payload) {
+    HINTERNET hSession = InternetOpenA("BombermanSDL2_Client/1.0", INTERNET_OPEN_TYPE_DIRECT, NULL, NULL, 0);
+    if (!hSession) return;
+    HINTERNET hConnect = InternetConnectA(hSession, "127.0.0.1", 3000, NULL, NULL, INTERNET_SERVICE_HTTP, 0, 0);
+    if (hConnect) {
+        const char *headers = "Content-Type: application/json\r\n";
+        HINTERNET hRequest = HttpOpenRequestA(hConnect, "POST", endpoint, NULL, NULL, NULL, 0, 0);
+        if (hRequest) {
+            HttpSendRequestA(hRequest, headers, (DWORD)strlen(headers), (LPVOID)json_payload, (DWORD)strlen(json_payload));
+            InternetCloseHandle(hRequest);
+        }
+        InternetCloseHandle(hConnect);
+    }
+    InternetCloseHandle(hSession);
+}
+\end{lstlisting}
+
+\subsec{II.a Estadísticas del progreso del videojuego}
+
+\subsubsec{Nombre de los usuarios}
+Se almacena en la tabla \texttt{USUARIO} mediante la columna única \texttt{nombre\_usuario}, acompañada del atributo compuesto descompuesto en 1FN (\texttt{nombre\_pila}, \texttt{apellido\_paterno}, \texttt{apellido\_materno}).
+
+\begin{center}
+\footnotesize
+\begin{tabularx}{\textwidth}{c l l l X c}
+\hline
+\textbf{\color{uaanavy}id\_usuario} & \textbf{\color{uaanavy}nombre\_usuario} & \textbf{\color{uaanavy}nombre\_pila} & \textbf{\color{uaanavy}apellido\_paterno} & \textbf{\color{uaanavy}correo} & \textbf{\color{uaanavy}fecha\_registro} \\
+\hline
+1 & angel\_munoz & Ángel Josué & Muñoz & al343234@edu.uaa.mx & 2026-10-01 \\
+2 & pedro\_lopez & Pedro Fernando & López & pedro.lopez@edu.uaa.mx & 2026-10-02 \\
+3 & santiago\_munoz & Santiago Andrey & Muñoz & santiago.munoz@edu.uaa.mx & 2026-10-03 \\
+\hline
+\end{tabularx}
+\end{center}
+
+\begin{lstlisting}[language=SQL]
+SELECT id_usuario, nombre_usuario, nombre_pila, apellido_paterno, correo
+FROM USUARIO WHERE nombre_usuario = 'angel_munoz';
+
+INSERT INTO USUARIO (nombre_usuario, correo, fecha_registro, nombre_pila, apellido_paterno, apellido_materno, id_rango)
+VALUES ('luis_escamilla', 'luis.escamilla@edu.uaa.mx', CURDATE(), 'Luis Gerardo', 'Escamilla', 'López', 2);
+\end{lstlisting}
+
+\begin{lstlisting}[language=JavaScript]
+// Backend (codigo_ampliado/server.js) y Frontend (public/bomberman_app.js)
+app.get('/api/usuario/:nombre', async (req, res) => {
+    const [rows] = await pool.execute('SELECT * FROM vw_desempeno_jugador WHERE nombre_usuario = ?', [req.params.nombre]);
+    res.json(rows[0] || null);
+});
+document.getElementById('stat-nombre').textContent = j.nombre_usuario;
+\end{lstlisting}
+
+\subsubsec{ID del usuario}
+Llave primaria entera autoincremental (\texttt{id\_usuario}) en \texttt{USUARIO} que vincula unívocamente sesiones, partidas, estadísticas 1:1, logros y trajes del jugador.
+
+\begin{center}
+\footnotesize
+\begin{tabularx}{\textwidth}{c l X c c}
+\hline
+\textbf{\color{uaanavy}id\_usuario (PK)} & \textbf{\color{uaanavy}nombre\_usuario} & \textbf{\color{uaanavy}id\_rango (FK)} & \textbf{\color{uaanavy}id\_estadistica} & \textbf{\color{uaanavy}partidas\_jugadas} \\
+\hline
+1 & angel\_munoz & 3 (Maestro Explosivo) & 1 & 25 \\
+2 & pedro\_lopez & 3 (Maestro Explosivo) & 2 & 22 \\
+3 & santiago\_munoz & 2 (Artillero Táctico) & 3 & 16 \\
+\hline
+\end{tabularx}
+\end{center}
+
+\begin{lstlisting}[language=SQL]
+SELECT u.id_usuario, u.nombre_usuario, e.id_estadistica, s.id_sesion
+FROM USUARIO u
+JOIN ESTADISTICA_JUGADOR e ON u.id_usuario = e.id_usuario
+LEFT JOIN SESION_JUEGO s ON u.id_usuario = s.id_usuario
+WHERE u.id_usuario = 1;
+-- Al dar de alta un usuario se inicializa su fila 1:1:
+INSERT INTO ESTADISTICA_JUGADOR (id_usuario) VALUES (LAST_INSERT_ID());
+\end{lstlisting}
+
+\begin{lstlisting}[language=JavaScript]
+// Alta transaccional en codigo_ampliado/server.js + inicio de sesión en src/main.c
+const [result] = await conn.execute(
+    'INSERT INTO USUARIO (nombre_usuario, correo, fecha_registro, nombre_pila, apellido_paterno, id_rango) VALUES (?, ?, CURDATE(), ?, ?, 1)',
+    [nombre_usuario, correo, nombre_pila, apellido_paterno]);
+const idUsuario = result.insertId;
+await conn.execute('INSERT INTO ESTADISTICA_JUGADOR (id_usuario) VALUES (?)', [idUsuario]);
+// En C SDL2 (src/main.c): db_init_session(id_usuario, nombre_usuario, 1);
+\end{lstlisting}
+
+\subsubsec{Número de partidas jugadas}
+Cada partida concluida en Bomberman inserta un registro en \texttt{PARTIDA} e incrementa en $+1$ el contador \texttt{ESTADISTICA\_JUGADOR.partidas\_jugadas}.
+
+\begin{center}
+\footnotesize
+\begin{tabularx}{\textwidth}{c l X c c c}
+\hline
+\textbf{\color{uaanavy}id\_partida} & \textbf{\color{uaanavy}id\_usuario} & \textbf{\color{uaanavy}id\_mapa} & \textbf{\color{uaanavy}fecha\_inicio} & \textbf{\color{uaanavy}resultado} & \textbf{\color{uaanavy}partidas (acum.)} \\
+\hline
+1001 & 1 (angel\_munoz) & 1 (Arena 20x20) & 2026-11-15 17:02 & Victoria & 25 \\
+1004 & 2 (pedro\_lopez) & 1 (Arena 20x20) & 2026-11-15 18:12 & Victoria & 22 \\
+1006 & 3 (santiago\_munoz) & 1 (Arena 20x20) & 2026-11-16 16:22 & Victoria & 16 \\
+\hline
+\end{tabularx}
+\end{center}
+
+\begin{lstlisting}[language=SQL]
+SELECT u.id_usuario, u.nombre_usuario, e.partidas_jugadas, COUNT(p.id_partida) AS partidas_historial
+FROM USUARIO u JOIN ESTADISTICA_JUGADOR e ON u.id_usuario = e.id_usuario
+LEFT JOIN PARTIDA p ON u.id_usuario = p.id_usuario
+GROUP BY u.id_usuario, u.nombre_usuario, e.partidas_jugadas;
+
+UPDATE ESTADISTICA_JUGADOR SET partidas_jugadas = partidas_jugadas + 1 WHERE id_usuario = ?;
+\end{lstlisting}
+
+\begin{lstlisting}[language=JavaScript]
+// C SDL2 (src/main.c): db_end_match(!bomberman[0].is_dead ? "Victoria" : "Derrota", board);
+// Backend (codigo_ampliado/server.js en POST /api/partidas):
+await conn.execute(
+    'INSERT INTO PARTIDA (id_usuario, id_sesion, id_mapa, fecha_inicio, duracion_segundos, resultado, puntos_obtenidos, bombas_colocadas, muros_destruidos, bots_eliminados) VALUES (?, ?, ?, NOW(), ?, ?, ?, ?, ?, ?)',
+    [id_usuario, id_sesion, id_mapa, duracion_segundos, resultado, puntos_obtenidos, bombas_colocadas, muros_destruidos, bots_eliminados]);
+await conn.execute('UPDATE ESTADISTICA_JUGADOR SET partidas_jugadas = partidas_jugadas + 1 WHERE id_usuario = ?', [id_usuario]);
+\end{lstlisting}
+
+\subsubsec{Tiempo total de juego}
+Se mide en segundos desde el inicio de cada partida (\texttt{SDL\_GetTicks()} en C o \texttt{Date.now()} en JS) hasta su cierre, registrándose en \texttt{PARTIDA.duracion\_segundos} y acumulándose en \texttt{ESTADISTICA\_JUGADOR.tiempo\_total\_seg}.
+
+\begin{center}
+\footnotesize
+\begin{tabularx}{\textwidth}{c X c c c}
+\hline
+\textbf{\color{uaanavy}id\_usuario} & \textbf{\color{uaanavy}nombre\_usuario} & \textbf{\color{uaanavy}ultima\_partida\_seg} & \textbf{\color{uaanavy}tiempo\_total\_seg} & \textbf{\color{uaanavy}tiempo\_formateado} \\
+\hline
+1 & angel\_munoz & 135 & 3420 & 00:57:00 \\
+2 & pedro\_lopez & 142 & 2980 & 00:49:40 \\
+3 & santiago\_munoz & 148 & 2150 & 00:35:50 \\
+\hline
+\end{tabularx}
+\end{center}
+
+\begin{lstlisting}[language=SQL]
+SELECT u.id_usuario, u.nombre_usuario, e.tiempo_total_seg, SEC_TO_TIME(e.tiempo_total_seg) AS tiempo_formateado
+FROM USUARIO u JOIN ESTADISTICA_JUGADOR e ON u.id_usuario = e.id_usuario
+ORDER BY e.tiempo_total_seg DESC;
+
+UPDATE ESTADISTICA_JUGADOR SET tiempo_total_seg = tiempo_total_seg + ? WHERE id_usuario = ?;
+\end{lstlisting}
+
+\begin{lstlisting}[language=C]
+/* En C SDL2 (codigo_ampliado/src/db_telemetry.c) */
+void db_start_match(void) { g_db_ctx.inicio_partida_ticks = SDL_GetTicks(); }
+void db_end_match(const char *resultado, BOARD *board) {
+    int duracion_seg = (int)((SDL_GetTicks() - g_db_ctx.inicio_partida_ticks) / 1000);
+    /* Se envía duracion_segundos en el payload JSON a POST /api/partidas */
+}
+\end{lstlisting}
+
+\subsec{II.b Estadísticas del desempeño del jugador}
+
+\subsubsec{Número de puntos acumulados}
+El sistema de puntaje otorga $+25$ pts por muro demolido (\texttt{explode\_cell()}), $+100$ a $+250$ pts por Power-Up, $+300$ pts por bot eliminado (\texttt{handle\_damages()}) y $+500$ pts adicionales por victoria, acumulándose en \texttt{ESTADISTICA\_JUGADOR.puntos\_acumulados}.
+
+\begin{center}
+\footnotesize
+\begin{tabularx}{\textwidth}{c l X c c}
+\hline
+\textbf{\color{uaanavy}id\_usuario} & \textbf{\color{uaanavy}nombre\_usuario} & \textbf{\color{uaanavy}nombre\_rango} & \textbf{\color{uaanavy}ultima\_partida\_pts} & \textbf{\color{uaanavy}puntos\_acumulados} \\
+\hline
+1 & angel\_munoz & Maestro Explosivo & 1625 & 6850 \\
+2 & pedro\_lopez & Maestro Explosivo & 1375 & 5420 \\
+3 & santiago\_munoz & Artillero Táctico & 1300 & 3280 \\
+\hline
+\end{tabularx}
+\end{center}
+
+\begin{lstlisting}[language=SQL]
+SELECT u.id_usuario, u.nombre_usuario, r.nombre_rango, e.puntos_acumulados
+FROM USUARIO u JOIN ESTADISTICA_JUGADOR e ON u.id_usuario = e.id_usuario
+JOIN RANGO r ON u.id_rango = r.id_rango ORDER BY e.puntos_acumulados DESC;
+
+UPDATE ESTADISTICA_JUGADOR SET puntos_acumulados = puntos_acumulados + ? WHERE id_usuario = ?;
+\end{lstlisting}
+
+\begin{lstlisting}[language=C]
+/* C SDL2 (codigo_ampliado/src/bomb.c en explode_cell y handle_damages) */
+if (board->grid[current_y][current_x].type == WALL_BREAKABLE) {
+    board->grid[current_y][current_x].type = GROUND;
+    g_db_ctx.muros_destruidos++;
+    g_db_ctx.puntos_partida += 25;
+}
+/* Al eliminar un bot (i > 0): g_db_ctx.bots_eliminados++; g_db_ctx.puntos_partida += 300; */
+\end{lstlisting}
+
+\subsubsec{Número de victorias}
+Se incrementa cuando \texttt{update\_board()} concluye la partida (\texttt{status <= 1}) y el jugador humano sobrevive (\texttt{!bomberman[0].is\_dead}) tras eliminar a los 3 bots enemigos.
+
+\begin{center}
+\footnotesize
+\begin{tabularx}{\textwidth}{c X c c c}
+\hline
+\textbf{\color{uaanavy}id\_usuario} & \textbf{\color{uaanavy}nombre\_usuario} & \textbf{\color{uaanavy}victorias} & \textbf{\color{uaanavy}partidas\_jugadas} & \textbf{\color{uaanavy}porcentaje\_victorias} \\
+\hline
+1 & angel\_munoz & 20 & 25 & 80.00 \% \\
+2 & pedro\_lopez & 15 & 22 & 68.18 \% \\
+3 & santiago\_munoz & 10 & 16 & 62.50 \% \\
+\hline
+\end{tabularx}
+\end{center}
+
+\begin{lstlisting}[language=SQL]
+SELECT u.id_usuario, u.nombre_usuario, e.victorias, e.partidas_jugadas,
+       ROUND((e.victorias / e.partidas_jugadas) * 100, 2) AS pct_victorias
+FROM USUARIO u JOIN ESTADISTICA_JUGADOR e ON u.id_usuario = e.id_usuario;
+
+UPDATE ESTADISTICA_JUGADOR SET victorias = victorias + 1 WHERE id_usuario = ?;
+\end{lstlisting}
+
+\begin{lstlisting}[language=JavaScript]
+// Motor del juego (public/bomberman_app.js) y Backend (server.js)
+if (humanAlive && botsAlive === 0) { partidaTerminada = true; registrarFinPartida('Victoria'); }
+const esVictoria = resultado === 'Victoria' ? 1 : 0;
+await conn.execute('UPDATE ESTADISTICA_JUGADOR SET victorias = victorias + ? WHERE id_usuario = ?', [esVictoria, id_usuario]);
+\end{lstlisting}
+
+\subsubsec{Número de derrotas}
+Se contabiliza cuando la onda expansiva de una bomba alcanza al jugador humano (\texttt{bomberman[0].is\_dead = SDL\_TRUE}), concluyendo con \texttt{resultado = 'Derrota'}.
+
+\begin{center}
+\footnotesize
+\begin{tabularx}{\textwidth}{c X c c c}
+\hline
+\textbf{\color{uaanavy}id\_usuario} & \textbf{\color{uaanavy}nombre\_usuario} & \textbf{\color{uaanavy}derrotas} & \textbf{\color{uaanavy}partidas\_jugadas} & \textbf{\color{uaanavy}porcentaje\_derrotas} \\
+\hline
+1 & angel\_munoz & 5 & 25 & 20.00 \% \\
+2 & pedro\_lopez & 7 & 22 & 31.82 \% \\
+3 & santiago\_munoz & 6 & 16 & 37.50 \% \\
+\hline
+\end{tabularx}
+\end{center}
+
+\begin{lstlisting}[language=SQL]
+SELECT u.id_usuario, u.nombre_usuario, e.derrotas, e.partidas_jugadas,
+       ROUND((e.derrotas / e.partidas_jugadas) * 100, 2) AS pct_derrotas
+FROM USUARIO u JOIN ESTADISTICA_JUGADOR e ON u.id_usuario = e.id_usuario;
+
+UPDATE ESTADISTICA_JUGADOR SET derrotas = derrotas + 1 WHERE id_usuario = ?;
+\end{lstlisting}
+
+\begin{lstlisting}[language=JavaScript]
+// En C SDL2 (src/bomb.c): if (board->grid[y][x].bomberman[0] != NULL) bomberman[0]->is_dead = SDL_TRUE;
+// Backend (codigo_ampliado/server.js):
+const esDerrota = resultado === 'Derrota' ? 1 : 0;
+await conn.execute('UPDATE ESTADISTICA_JUGADOR SET derrotas = derrotas + ? WHERE id_usuario = ?', [esDerrota, id_usuario]);
+\end{lstlisting}
+
+\subsubsec{Relación victorias/derrotas}
+Atributo derivado en el MER (\texttt{relacion\_v\_d}) que, en cumplimiento de la 3FN, no se almacena físicamente sino que se calcula en tiempo real mediante la vista del Nivel Externo ANSI/SPARC \texttt{vw\_desempeno\_jugador} (protegiendo la división entre cero cuando \texttt{derrotas = 0}).
+
+\begin{center}
+\footnotesize
+\begin{tabularx}{\textwidth}{c X c c c}
+\hline
+\textbf{\color{uaanavy}id\_usuario} & \textbf{\color{uaanavy}nombre\_usuario} & \textbf{\color{uaanavy}victorias} & \textbf{\color{uaanavy}derrotas} & \textbf{\color{uaanavy}relacion\_v\_d} \\
+\hline
+1 & angel\_munoz & 20 & 5 & 4.00 \\
+2 & pedro\_lopez & 15 & 7 & 2.14 \\
+3 & santiago\_munoz & 10 & 6 & 1.67 \\
+\hline
+\end{tabularx}
+\end{center}
+
+\begin{lstlisting}[language=SQL]
+SELECT id_usuario, nombre_usuario, victorias, derrotas,
+       CASE WHEN derrotas = 0 THEN CAST(victorias AS DECIMAL(6,2))
+            ELSE ROUND(victorias / derrotas, 2) END AS relacion_v_d
+FROM vw_desempeno_jugador ORDER BY relacion_v_d DESC;
+\end{lstlisting}
+
+\begin{lstlisting}[language=JavaScript]
+// Backend (server.js): consulta directa a la vista ANSI/SPARC vw_desempeno_jugador
+app.get('/api/estadisticas/:idUsuario', async (req, res) => {
+    const [stats] = await pool.execute('SELECT * FROM vw_desempeno_jugador WHERE id_usuario = ?', [req.params.idUsuario]);
+    res.json({ jugador: stats[0] });
+});
+// Frontend (public/bomberman_app.js):
+const ratioVD = j.derrotas === 0 ? Number(j.victorias).toFixed(2) : Number(j.relacion_v_d).toFixed(2);
+document.getElementById('stat-vd').textContent = ratioVD;
+\end{lstlisting}
+
+\subsec{II.c Estadísticas de comportamiento e interacción}
+
+\subsubsec{Número de clics del ratón o pulsaciones en pantalla}
+Cada clic sobre el tablero (\texttt{SDL\_MOUSEBUTTONDOWN} en C o \texttt{pointerdown} en JS) y cada pulsación táctil se inserta en la entidad débil \texttt{REGISTRO\_INTERACCION} con categoría \texttt{'Clic\_Raton'} o \texttt{'Pulsacion\_Pantalla'}, incrementando \texttt{SESION\_JUEGO.clics\_sesion} y \texttt{ESTADISTICA\_JUGADOR.total\_clics}.
+
+\begin{center}
+\footnotesize
+\begin{tabularx}{\textwidth}{c c l l X c}
+\hline
+\textbf{\color{uaanavy}id\_sesion} & \textbf{\color{uaanavy}seq} & \textbf{\color{uaanavy}categoria\_evento} & \textbf{\color{uaanavy}origen\_elemento} & \textbf{\color{uaanavy}detalle\_valor} & \textbf{\color{uaanavy}total\_clics} \\
+\hline
+101 & 7 & Clic\_Raton & canvas\#bomberman-board & click\_celda(x=5,y=2) & 412 \\
+102 & 3 & Clic\_Raton & canvas\#bomberman-board & click\_celda(x=8,y=8) & 365 \\
+105 & 1 & Pulsacion\_Pantalla & button\#touch-bomb & tap\_colocar\_bomba & 95 \\
+\hline
+\end{tabularx}
+\end{center}
+
+\begin{lstlisting}[language=SQL]
+SELECT u.nombre_usuario, e.total_clics, COUNT(r.num_secuencia) AS eventos_clic_sesiones
+FROM USUARIO u JOIN ESTADISTICA_JUGADOR e ON u.id_usuario = e.id_usuario
+JOIN SESION_JUEGO s ON u.id_usuario = s.id_usuario
+JOIN REGISTRO_INTERACCION r ON s.id_sesion = r.id_sesion
+WHERE r.categoria_evento IN ('Clic_Raton', 'Pulsacion_Pantalla')
+GROUP BY u.id_usuario, u.nombre_usuario, e.total_clics;
+
+INSERT INTO REGISTRO_INTERACCION (id_sesion, num_secuencia, id_comando, categoria_evento, origen_elemento, detalle_valor, marca_tiempo)
+VALUES (?, ?, NULL, ?, ?, ?, NOW());
+UPDATE ESTADISTICA_JUGADOR SET total_clics = total_clics + 1 WHERE id_usuario = ?;
+\end{lstlisting}
+
+\begin{lstlisting}[language=JavaScript]
+// C SDL2 (src/input.c): case SDL_MOUSEBUTTONDOWN: db_record_interaction("Clic_Raton", "SDL_Window#board", click_detail, 0);
+// Frontend Web (codigo_ampliado/public/bomberman_app.js):
+canvas.addEventListener('pointerdown', (e) => {
+    const categoria = e.pointerType === 'touch' ? 'Pulsacion_Pantalla' : 'Clic_Raton';
+    registrarInteraccion(categoria, 'canvas#bomberman-board', `click_celda(x=${cx},y=${cy})`, null);
+});
+\end{lstlisting}
+
+\subsubsec{Número de comandos del teclado}
+Cada comando del teclado ejecutado durante la partida (\texttt{SDLK\_UP}, \texttt{SDLK\_DOWN}, \texttt{SDLK\_LEFT}, \texttt{SDLK\_RIGHT}, \texttt{SDLK\_SPACE}, \texttt{SDLK\_p}, \texttt{SDLK\_ESCAPE}) se enlaza mediante \texttt{id\_comando} al catálogo \texttt{COMANDO\_TECLADO} y se acumula en \texttt{ESTADISTICA\_JUGADOR.total\_comandos\_teclado}.
+
+\begin{center}
+\footnotesize
+\begin{tabularx}{\textwidth}{c l X c c c}
+\hline
+\textbf{\color{uaanavy}id\_cmd} & \textbf{\color{uaanavy}tecla\_sdl} & \textbf{\color{uaanavy}nombre\_accion} & \textbf{\color{uaanavy}id\_sesion} & \textbf{\color{uaanavy}seq} & \textbf{\color{uaanavy}total\_teclado} \\
+\hline
+4 & SDLK\_RIGHT & Mover Derecha & 101 & 4 & 1890 \\
+5 & SDLK\_SPACE & Colocar Bomba & 101 & 6 & 1890 \\
+6 & SDLK\_p & Pausar / Reanudar & 101 & 8 & 1890 \\
+\hline
+\end{tabularx}
+\end{center}
+
+\begin{lstlisting}[language=SQL]
+SELECT u.nombre_usuario, ck.tecla_sdl, ck.nombre_accion, COUNT(*) AS veces_ejecutado
+FROM USUARIO u JOIN SESION_JUEGO s ON u.id_usuario = s.id_usuario
+JOIN REGISTRO_INTERACCION r ON s.id_sesion = r.id_sesion
+JOIN COMANDO_TECLADO ck ON r.id_comando = ck.id_comando
+WHERE r.categoria_evento = 'Comando_Teclado'
+GROUP BY u.nombre_usuario, ck.tecla_sdl, ck.nombre_accion;
+
+UPDATE ESTADISTICA_JUGADOR SET total_comandos_teclado = total_comandos_teclado + 1 WHERE id_usuario = ?;
+\end{lstlisting}
+
+\begin{lstlisting}[language=C]
+/* C SDL2 (codigo_ampliado/src/input.c dentro de handle_key) */
+case SDLK_SPACE:
+    if (dflag && can_drop_bomb(board, bomberman)) {
+        drop_bomb(board, bomberman);
+        g_db_ctx.bombas_colocadas++;
+        db_record_interaction("Comando_Teclado", "SDL_Window", "SDLK_SPACE (drop_bomb)", 5);
+    }
+    break;
+\end{lstlisting}
+
+\subsubsec{Número de interacciones con los menús}
+Registra toda acción sobre los menús del sistema (selección de perfil, alta de jugador, cambio de escenario en \texttt{MAPA\_ESCENARIO}, selección de traje en \texttt{SKIN\_BOMBERMAN}, nueva partida y pausa) con categoría \texttt{'Interaccion\_Menu'}, acumulándose en \texttt{SESION\_JUEGO.interacciones\_menu\_sesion} y \texttt{ESTADISTICA\_JUGADOR.total\_interacciones\_menu}.
+
+\begin{center}
+\footnotesize
+\begin{tabularx}{\textwidth}{c c l l X c}
+\hline
+\textbf{\color{uaanavy}id\_sesion} & \textbf{\color{uaanavy}seq} & \textbf{\color{uaanavy}categoria\_evento} & \textbf{\color{uaanavy}origen\_elemento} & \textbf{\color{uaanavy}detalle\_valor} & \textbf{\color{uaanavy}total\_menus} \\
+\hline
+101 & 1 & Interaccion\_Menu & select\#selector-usuario & usuario=angel\_munoz (id=1) & 64 \\
+101 & 2 & Interaccion\_Menu & select\#selector-mapa & mapa=Arena Clásica SDL2 (20x20) & 64 \\
+103 & 1 & Interaccion\_Menu & button\#btn-cambiar-skin & skin=Bomberman Negro & 39 \\
+\hline
+\end{tabularx}
+\end{center}
+
+\begin{lstlisting}[language=SQL]
+SELECT u.nombre_usuario, r.origen_elemento, COUNT(*) AS usos_menu, e.total_interacciones_menu
+FROM USUARIO u JOIN ESTADISTICA_JUGADOR e ON u.id_usuario = e.id_usuario
+JOIN SESION_JUEGO s ON u.id_usuario = s.id_usuario
+JOIN REGISTRO_INTERACCION r ON s.id_sesion = r.id_sesion
+WHERE r.categoria_evento = 'Interaccion_Menu'
+GROUP BY u.nombre_usuario, r.origen_elemento, e.total_interacciones_menu;
+
+UPDATE SESION_JUEGO SET interacciones_menu_sesion = interacciones_menu_sesion + 1 WHERE id_sesion = ?;
+UPDATE ESTADISTICA_JUGADOR SET total_interacciones_menu = total_interacciones_menu + 1 WHERE id_usuario = ?;
+\end{lstlisting}
+
+\begin{lstlisting}[language=JavaScript]
+// Frontend (codigo_ampliado/public/bomberman_app.js): listeners sobre los controles del menú
+document.getElementById('selector-mapa').addEventListener('change', (e) => {
+    idMapaActivo = Number(e.target.value);
+    resetGame();
+    registrarInteraccion('Interaccion_Menu', 'select#selector-mapa', `id_mapa=${idMapaActivo}`, null);
+});
+document.getElementById('btn-iniciar-partida').addEventListener('click', () => {
+    resetGame();
+    registrarInteraccion('Interaccion_Menu', 'button#btn-iniciar-partida', `nueva_partida_mapa=${idMapaActivo}`, null);
+});
+\end{lstlisting}
+
+% =========================================================================
+% SECCIÓN IV. PRESENTACIÓN DEL PROYECTO FINAL DE LA MATERIA
+% =========================================================================
+\mainsec{IV. Presentación del proyecto final de la materia}
+
+El equipo presenta la defensa técnica integral del proyecto mediante un video con una duración mínima de \textbf{25 minutos}, en el cual los 4 integrantes participan de forma turnada explicando y demostrando la base de datos, el código fuente y las jugadas del videojuego Bomberman en términos formales de bases de datos e ingeniería de software.
+
+\subsubsec{Datos generales del video de defensa técnica}
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries\color{uaanavy}}p{5.8cm} X}
+\hline
+\textbf{\color{uaanavy}Dato del video de presentación} & \textbf{\color{uaanavy}Información registrada (llenar al subir el video)} \\
+\hline
+Enlace público del video (YouTube / Drive / OneDrive) & \texttt{[INSERTAR ENLACE DEL VIDEO AQUÍ --- verificar permisos públicos]} \\
+Duración total del video (mínimo 25:00) & \texttt{[MM:SS]} \\
+Fecha de grabación / publicación & \texttt{[DD/11/2026]} \\
+Participación turnada de los integrantes & Pedro Fernando López Vázquez (548749), Santiago Andrey Muñoz Muñoz (554506), Ángel Josué Muñoz Muñoz (343234), Luis Gerardo Escamilla López (281136) \\
+\hline
+\end{tabularx}
+\end{center}
+
+\subsubsec{Registro de tiempos de inicio (Min. y Seg.) de los 10 elementos por argumentar}
+\begin{center}
+\footnotesize
+\begin{tabularx}{\textwidth}{c p{3.7cm} X c}
+\hline
+\textbf{\color{uaanavy}\#} & \textbf{\color{uaanavy}Estudiantes participantes} & \textbf{\color{uaanavy}Elementos por argumentar} & \textbf{\color{uaanavy}Tiempo de inicio (Min. y Seg.)} \\
+\hline
+1 & \texttt{[Nombre(s)]} & Presentación explícita de los estudiantes y el objetivo del video. & \texttt{[MM:SS]} \\
+2 & \texttt{[Nombre(s)]} & Justificar las conexiones en el videojuego ampliado y ejecutarlo mostrando cómo se juega y se obtienen las estadísticas del videojuego. & \texttt{[MM:SS]} \\
+3 & \texttt{[Nombre(s)]} & Explicar los elementos del punto anterior a los elementos del MER propuesto. & \texttt{[MM:SS]} \\
+4 & \texttt{[Nombre(s)]} & Describir cómo los elementos del MER llegan a representar las jugadas del videojuego propuesto. & \texttt{[MM:SS]} \\
+5 & \texttt{[Nombre(s)]} & Justificar las estrategias utilizadas para pasar del MER hacia esquemas de texto del MR. & \texttt{[MM:SS]} \\
+6 & \texttt{[Nombre(s)]} & Justificar cómo se llegaron a normalizar las tablas del MR. & \texttt{[MM:SS]} \\
+7 & \texttt{[Nombre(s)]} & Describir la correspondencia del pase del MR al código en SQL. & \texttt{[MM:SS]} \\
+8 & \texttt{[Nombre(s)]} & Demostrar cómo las tablas en código SQL están debidamente definidas. & \texttt{[MM:SS]} \\
+9 & \texttt{[Nombre(s)]} & Explicar y demostrar cómo las consultas en SQL llegan a dar resultados sobre las estadísticas del videojuego. & \texttt{[MM:SS]} \\
+10 & \texttt{[Nombre(s)]} & Explicar y mostrar el funcionamiento del código de software ampliado del videojuego, así como el código que hace conexión a la base de datos. & \texttt{[MM:SS]} \\
+\hline
+\end{tabularx}
+\end{center}
+
+% =========================================================================
+% SECCIÓN V. ENTREGABLES Y DECLARACIÓN DE IA
+% =========================================================================
+\mainsec{V. Entregables del proyecto final de la materia}
+
+Los \textbf{5 entregables obligatorios} se entregan en la \textbf{Unidad 5 del Aula Virtual} a más tardar el \textbf{30 de noviembre de 2026}:
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{c >{\bfseries\color{uaanavy}}p{4.3cm} X}
+\hline
+\textbf{\color{uaanavy}\#} & \textbf{\color{uaanavy}Entregable en Unidad 5} & \textbf{\color{uaanavy}Ubicación y contenido incluido} \\
+\hline
+1 & Código inicial del videojuego + URL & Carpeta \texttt{1\_Codigo\_Inicial\_Bomberman/} (código C/SDL2 original intacto + archivo \texttt{URL\_REPOSITORIO.txt} apuntando a \url{https://github.com/jhoukem/Bomberman}). \\
+2 & Código del videojuego ampliado & Carpeta \texttt{2\_Codigo\_Ampliado\_Bomberman/} (código C/SDL2 instrumentado + servidor Node.js/Express/MySQL2 + interfaz HTML5 Canvas conectada en tiempo real a \texttt{bomberman\_db}). \\
+3 & Base de datos ampliada & Carpeta \texttt{3\_Base\_De\_Datos/bomberman\_db.sql} (DDL de 19 tablas normalizadas 1FN--4FN, índices físicos, 2 vistas ANSI/SPARC, datos de prueba DML y las 8 consultas SQL: 4 simples + 4 subconsultas). \\
+4 & Reporte final contestado & Carpeta \texttt{4\_Reporte\_Final/ReporteDeProyectoFinal\_Bomberman\_Contestada.pdf} (junto con su código fuente \texttt{.tex}, versión \texttt{.docx} y diagramas MER en \texttt{.xml} y \texttt{.png}). \\
+5 & Enlace del video de presentación & Video $\ge 25$ min con participación turnada y registro de los 10 tiempos de inicio: \texttt{[INSERTAR ENLACE DEL VIDEO AQUÍ]}. \\
+\hline
+\end{tabularx}
+\end{center}
+
+\subsec{Declaración explícita de uso de Inteligencia Artificial Generativa}
+
+En cumplimiento con los lineamientos de transparencia académica de la materia de Bases de Datos, el Equipo \#13 declara de manera explícita el uso puntual de herramientas de Inteligencia Artificial Generativa durante el desarrollo del proyecto, detallando los modelos (LLMs) utilizados, dónde se aplicó cada uno y los \textit{prompts} principales y de refinamiento empleados:
+
+\begin{center}
+\footnotesize
+\begin{tabularx}{\textwidth}{>{\bfseries\color{uaanavy}}p{2.3cm} p{4.2cm} X}
+\hline
+\textbf{\color{uaanavy}LLM utilizado} & \textbf{\color{uaanavy}Dónde se aplicó} & \textbf{\color{uaanavy}Prompt principal / de refinamiento utilizado} \\
+\hline
+Google Gemini & Sección I (Contexto y lista de requerimientos \texttt{RF-01}..\texttt{RF-07}, \texttt{RD-01}) & \textit{``A partir de las reglas y mecánicas reales del código C/SDL2 de Bomberman (jhoukem/Bomberman), ayúdame a estructurar de forma clara y técnica la descripción del juego, sus estrategias para ganar y una lista verificable de requerimientos funcionales para diseñar su base de datos.''} \\
+Google Gemini & Sección II.2.1 y II.2.2 (Validación del MER en notación de Chen, XML draw.io, MR y Normalización 1FN--4FN) & \textit{``Revisa nuestro diseño conceptual de 12 entidades para Bomberman y verifica que cumpla con la notación extendida de Chen (atributos compuestos, multievaluados, 2 entidades débiles y 4 relaciones N:M con atributos propios), ayúdame a exportarlo a XML para draw.io y validar la transformación al Modelo Relacional y 1FN--4FN.''} \\
+Google Gemini & Sección II.2.4, II.2.5 y \texttt{3\_Base\_De\_Datos/bomberman\_db.sql} (8 consultas en Álgebra Relacional, DDL/DML, 4 consultas simples y 4 subconsultas SQL) & \textit{``Verifica que nuestras 8 consultas en Álgebra Relacional y sus equivalentes en SQL (4 consultas simples y 4 subconsultas con NOT IN, AVG, IN y EXISTS) correspondan exactamente al Modelo Relacional normalizado hasta 4FN en MySQL/MariaDB y valida sus resultados de ejecución.''} \\
+Google Gemini & Sección III, \texttt{2\_Codigo\_Ampliado\_Bomberman/} y maquetación formal en \LaTeX{} del reporte & \textit{``Revisa la integración entre el cliente C/SDL2 (db\_telemetry.c), el servidor Node.js con pool mysql2 (server.js) y la interfaz HTML5 Canvas para registrar progreso, desempeño e interacciones en bomberman\_db, y maqueta el reporte completo en LaTeX cumpliendo al 100\% con la rúbrica oficial de la UAA.''} \\
+\hline
+\end{tabularx}
+\end{center}
+
+\end{document}

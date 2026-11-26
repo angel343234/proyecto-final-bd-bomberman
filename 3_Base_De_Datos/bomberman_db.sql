@@ -484,38 +484,85 @@ INSERT INTO USUARIO_SKIN (id_usuario, id_skin, fecha_adquisicion, puntos_pagados
 (5, 1, '2026-10-12 12:00:00', 0, TRUE);
 
 -- =====================================================================================
--- 4. LAS 5 CONSULTAS DEL ÁLGEBRA RELACIONAL CODIFICADAS EN SQL (SECCIÓN 1.12)
+-- 4. LAS 8 CONSULTAS DEL ÁLGEBRA RELACIONAL CODIFICADAS EN SQL (SECCIÓN 1.12)
+--    4 CONSULTAS SIMPLES + 4 SUBCONSULTAS
 -- =====================================================================================
 
--- Consulta 1: Jugadores con al menos 10 victorias y más de 3,000 puntos acumulados
+-- -------------------------------------------------------------------------------------
+-- 4.1 CONSULTAS SIMPLES (1 a 4)
+-- -------------------------------------------------------------------------------------
+
+-- Consulta Simple 1: Jugadores con al menos 10 victorias y más de 3,000 puntos acumulados
 SELECT u.id_usuario, u.nombre_usuario, e.partidas_jugadas, e.victorias, e.puntos_acumulados
 FROM USUARIO u
 JOIN ESTADISTICA_JUGADOR e ON u.id_usuario = e.id_usuario
-WHERE e.victorias >= 10 AND e.puntos_acumulados > 3000;
+WHERE e.victorias >= 10 AND e.puntos_acumulados > 3000
+ORDER BY e.puntos_acumulados DESC;
 
--- Consulta 2: Partidas ganadas eliminando a los 3 bots en mapas con al menos 150 muros destructibles
+-- Consulta Simple 2: Partidas ganadas eliminando a los 3 bots en mapas con al menos 150 muros destructibles
 SELECT u.nombre_usuario, m.nombre_escenario, p.duracion_segundos, p.muros_destruidos, p.puntos_obtenidos
 FROM USUARIO u
 JOIN PARTIDA p ON u.id_usuario = p.id_usuario
 JOIN MAPA_ESCENARIO m ON p.id_mapa = m.id_mapa
-WHERE p.resultado = 'Victoria' AND p.bots_eliminados = 3 AND m.muros_destructibles_iniciales >= 150;
+WHERE p.resultado = 'Victoria' AND p.bots_eliminados = 3 AND m.muros_destructibles_iniciales >= 150
+ORDER BY p.puntos_obtenidos DESC;
 
--- Consulta 3: Jugadores que aún no han desbloqueado ningún logro (operador diferencia)
-SELECT u.id_usuario, u.nombre_usuario
-FROM USUARIO u
-WHERE u.id_usuario NOT IN (SELECT ul.id_usuario FROM USUARIO_LOGRO ul);
-
--- Consulta 4: Power-ups recogidos en partidas ganadas indicando jugador, ítem y cantidad
+-- Consulta Simple 3: Power-ups recogidos en partidas ganadas indicando jugador, ítem y cantidad
 SELECT u.nombre_usuario, p.id_partida, pw.codigo_tipo, pw.nombre_item, pp.cantidad_recogida
 FROM USUARIO u
 JOIN PARTIDA p ON u.id_usuario = p.id_usuario
 JOIN PARTIDA_POWERUP pp ON p.id_partida = pp.id_partida
 JOIN POWER_UP pw ON pp.id_powerup = pw.id_powerup
-WHERE p.resultado = 'Victoria' AND pp.aplicado_a_jugador = TRUE;
+WHERE p.resultado = 'Victoria' AND pp.aplicado_a_jugador = TRUE
+ORDER BY p.id_partida, pw.id_powerup;
 
--- Consulta 5: Total de eventos de interacción agrupados por jugador y categoría de evento
+-- Consulta Simple 4: Total de eventos de interacción agrupados por jugador y categoría de evento
 SELECT u.id_usuario, u.nombre_usuario, r.categoria_evento, COUNT(r.num_secuencia) AS total_eventos
 FROM USUARIO u
 JOIN SESION_JUEGO s ON u.id_usuario = s.id_usuario
 JOIN REGISTRO_INTERACCION r ON s.id_sesion = r.id_sesion
-GROUP BY u.id_usuario, u.nombre_usuario, r.categoria_evento;
+GROUP BY u.id_usuario, u.nombre_usuario, r.categoria_evento
+ORDER BY u.id_usuario, r.categoria_evento;
+
+-- -------------------------------------------------------------------------------------
+-- 4.2 SUBCONSULTAS (5 a 8)
+-- -------------------------------------------------------------------------------------
+
+-- Subconsulta 1 (NOT IN / diferencia de conjuntos): Jugadores que aún no han desbloqueado ningún logro
+SELECT u.id_usuario, u.nombre_usuario
+FROM USUARIO u
+WHERE u.id_usuario NOT IN (
+    SELECT ul.id_usuario FROM USUARIO_LOGRO ul
+);
+
+-- Subconsulta 2 (Escalar con AVG): Jugadores cuyo puntaje acumulado supera el promedio global
+SELECT u.id_usuario, u.nombre_usuario, e.partidas_jugadas, e.puntos_acumulados
+FROM USUARIO u
+JOIN ESTADISTICA_JUGADOR e ON u.id_usuario = e.id_usuario
+WHERE e.puntos_acumulados > (
+    SELECT AVG(puntos_acumulados) FROM ESTADISTICA_JUGADOR
+)
+ORDER BY e.puntos_acumulados DESC;
+
+-- Subconsulta 3 (IN con JOIN): Partidas en las que se recogió un Power-Up de flama (MOREPOWER o MAXPOWER)
+SELECT p.id_partida, u.nombre_usuario, p.resultado, p.puntos_obtenidos
+FROM PARTIDA p
+JOIN USUARIO u ON p.id_usuario = u.id_usuario
+WHERE p.id_partida IN (
+    SELECT pp.id_partida
+    FROM PARTIDA_POWERUP pp
+    JOIN POWER_UP pw ON pp.id_powerup = pw.id_powerup
+    WHERE pw.codigo_tipo IN ('MOREPOWER', 'MAXPOWER')
+)
+ORDER BY p.id_partida;
+
+-- Subconsulta 4 (Correlacionada con EXISTS): Escenarios donde existe al menos una partida ganada
+SELECT m.id_mapa, m.nombre_escenario, m.muros_destructibles_iniciales, m.puntaje_base_victoria
+FROM MAPA_ESCENARIO m
+WHERE EXISTS (
+    SELECT 1
+    FROM PARTIDA p
+    WHERE p.id_mapa = m.id_mapa
+      AND p.resultado = 'Victoria'
+)
+ORDER BY m.id_mapa;

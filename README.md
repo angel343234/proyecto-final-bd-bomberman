@@ -4,13 +4,13 @@
 **Centro de Ciencias Básicas — Departamento de Sistemas de Información**  
 **Materia:** Bases de Datos (BD) | **Carrera:** Ingeniería en Computación Inteligente (I.C.I.) | **Semestre:** 5°  
 **Profesor:** Dr. Jaime Muñoz Arteaga  
-**Fecha de entrega:** 27 de noviembre de 2026 | **Periodo:** Agosto – Diciembre 2026  
+**Fecha de entrega:** 30 de noviembre de 2026 | **Periodo:** Agosto – Diciembre 2026  
 
 ### 👥 Integrantes del Equipo #13
-- **Pedro Fernando López Vázquez**
-- **Santiago Andrey Muñoz Muñoz**
-- **Ángel Josué Muñoz Muñoz**
-- **Luis Gerardo Escamilla López**
+- **Pedro Fernando López Vázquez** — ID: `548749`
+- **Santiago Andrey Muñoz Muñoz** — ID: `554506`
+- **Ángel Josué Muñoz Muñoz** — ID: `343234`
+- **Luis Gerardo Escamilla López** — ID: `281136`
 
 ---
 
